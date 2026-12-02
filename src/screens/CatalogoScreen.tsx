@@ -64,7 +64,7 @@ export const CatalogoScreen = () => {
     return (
       <View style={styles.centro}>
         <EstadoVacio
-          icono="cloud-alert-outline"
+          icono="cloud-alert"
           titulo="No se pudo cargar el catálogo"
           mensaje={error}>
           <Boton titulo="Reintentar" icono="refresh" onPress={recargar} />
