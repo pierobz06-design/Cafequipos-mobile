@@ -57,14 +57,17 @@ export const RegistroScreen = ({ navigation }: ScreenProps<'Registro'>) => {
       return;
     }
     setEnviando(true);
-    const duplicados = await registrar(form);
-    if (tieneErrores(duplicados)) {
+    try {
+      await registrar(form);
+      mostrarToast(`Cuenta creada. Hola, ${primerNombre(form.nombre)}`);
+    } catch (error) {
       setEnviando(false);
-      setErrores(duplicados);
-      mostrarToast('Revisa los campos marcados', 'error');
-      return;
+      const campos = (error as { campos?: ErroresRegistro }).campos;
+      if (campos) {
+        setErrores(campos);
+      }
+      mostrarToast((error as Error).message, 'error');
     }
-    mostrarToast(`Cuenta creada. Hola, ${primerNombre(form.nombre)}`);
   };
 
   return (

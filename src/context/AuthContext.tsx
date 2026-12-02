@@ -3,75 +3,92 @@ import React, {
   ReactNode,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
-  useReducer,
+  useRef,
+  useState,
 } from 'react';
-import {
-  DatosLogin,
-  DatosRegistro,
-  ErroresRegistro,
-  Usuario,
-} from '../models/usuario';
-import {
-  buscarCuenta,
-  buscarDuplicados,
-  construirCuenta,
-  datosSesion,
-} from '../services/authService';
-import { esperar } from '../services/pedidosService';
-import { tieneErrores } from '../utils/validaciones';
-import { authReducer, estadoInicialAuth } from './authReducer';
+import { DatosLogin, DatosRegistro, Usuario } from '../models/usuario';
+import * as authService from '../services/authService';
 
 interface AuthContextValue {
   usuario: Usuario | null;
-  iniciarSesion: (datos: DatosLogin) => Promise<Usuario | null>;
-  registrar: (datos: DatosRegistro) => Promise<ErroresRegistro>;
-  cerrarSesion: () => void;
+  iniciando: boolean; // revisando si habia una sesion guardada
+  iniciarSesion: (datos: DatosLogin) => Promise<Usuario>;
+  registrar: (datos: DatosRegistro) => Promise<Usuario>;
+  cerrarSesion: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [state, dispatch] = useReducer(authReducer, estadoInicialAuth);
+  const [usuario, setUsuario] = useState<Usuario | null>(null);
+  const [iniciando, setIniciando] = useState(true);
+  // mientras se entra o registra desde un formulario, el listener no interviene
+  const enFormulario = useRef(false);
 
-  // devuelve null si los datos no coinciden
-  const iniciarSesion = useCallback(
-    async (datos: DatosLogin) => {
-      await esperar(800);
-      const cuenta = buscarCuenta(state.cuentas, datos);
-      if (!cuenta) {
-        return null;
-      }
-      const usuario = datosSesion(cuenta);
-      dispatch({ type: 'INICIAR_SESION', usuario });
-      return usuario;
-    },
-    [state.cuentas],
+  // sesion guardada de Firebase Auth
+  useEffect(
+    () =>
+      authService.escucharSesion(async user => {
+        if (enFormulario.current) {
+          return;
+        }
+        if (!user) {
+          setUsuario(null);
+          setIniciando(false);
+          return;
+        }
+        try {
+          const perfil = await authService.cargarPerfil(user);
+          if (!perfil) {
+            await authService.cerrarSesion();
+          }
+          setUsuario(perfil);
+        } catch {
+          setUsuario(null);
+        } finally {
+          setIniciando(false);
+        }
+      }),
+    [],
   );
 
-  // devuelve los errores si el usuario o correo ya existen
-  const registrar = useCallback(
-    async (datos: DatosRegistro) => {
-      await esperar(800);
-      const errores = buscarDuplicados(state.cuentas, datos);
-      if (!tieneErrores(errores)) {
-        dispatch({
-          type: 'REGISTRAR',
-          cuenta: construirCuenta(datos, state.cuentas),
-        });
+  const iniciarSesion = useCallback(async (datos: DatosLogin) => {
+    enFormulario.current = true;
+    try {
+      const user = await authService.iniciarSesion(datos);
+      const perfil = await authService.cargarPerfil(user);
+      if (!perfil) {
+        await authService.cerrarSesion();
+        throw new Error('No se pudo cargar tu perfil. Intenta otra vez');
       }
-      return errores;
-    },
-    [state.cuentas],
-  );
+      setUsuario(perfil);
+      return perfil;
+    } finally {
+      enFormulario.current = false;
+    }
+  }, []);
 
-  const cerrarSesion = useCallback(() => {
-    dispatch({ type: 'CERRAR_SESION' });
+  const registrar = useCallback(async (datos: DatosRegistro) => {
+    enFormulario.current = true;
+    try {
+      const perfil = await authService.registrarCuenta(datos);
+      setUsuario(perfil);
+      return perfil;
+    } finally {
+      enFormulario.current = false;
+    }
+  }, []);
+
+  const cerrarSesion = useCallback(async () => {
+    await authService.cerrarSesion();
+    setUsuario(null);
   }, []);
 
   const value = useMemo(
-    () => ({ usuario: state.usuario, iniciarSesion, registrar, cerrarSesion }),
-    [state.usuario, iniciarSesion, registrar, cerrarSesion],
+    () => ({ usuario, iniciando, iniciarSesion, registrar, cerrarSesion }),
+    [usuario, iniciando, iniciarSesion, registrar, cerrarSesion],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -18,7 +18,7 @@ export const LoginScreen = ({ navigation }: ScreenProps<'Login'>) => {
   const { mostrarToast } = useToast();
 
   // estados del formulario
-  const [form, setForm] = useState<DatosLogin>({ usuario: '', clave: '' });
+  const [form, setForm] = useState<DatosLogin>({ correo: '', clave: '' });
   const [errores, setErrores] = useState<ErroresLogin>({});
   const [errorAcceso, setErrorAcceso] = useState<string>();
   const [enviando, setEnviando] = useState(false);
@@ -37,13 +37,13 @@ export const LoginScreen = ({ navigation }: ScreenProps<'Login'>) => {
       return;
     }
     setEnviando(true);
-    const usuario = await iniciarSesion(form);
-    if (!usuario) {
+    try {
+      const usuario = await iniciarSesion(form);
+      mostrarToast(`Hola, ${primerNombre(usuario.nombre)}`);
+    } catch (error) {
       setEnviando(false);
-      setErrorAcceso('Usuario o contraseña incorrectos');
-      return;
+      setErrorAcceso((error as Error).message);
     }
-    mostrarToast(`Hola, ${primerNombre(usuario.nombre)}`);
   };
 
   return (
@@ -59,14 +59,14 @@ export const LoginScreen = ({ navigation }: ScreenProps<'Login'>) => {
       </View>
 
       <Campo
-        etiqueta="Usuario o correo"
-        placeholder="Tu usuario o correo"
-        value={form.usuario}
-        onChangeText={texto => cambiar('usuario', texto)}
-        error={errores.usuario}
+        etiqueta="Correo"
+        placeholder="nombre@correo.com"
+        value={form.correo}
+        onChangeText={texto => cambiar('correo', texto.replace(/\s/g, ''))}
+        error={errores.correo}
         autoCapitalize="none"
         autoCorrect={false}
-        autoComplete="username"
+        autoComplete="email"
         keyboardType="email-address"
         returnKeyType="next"
       />
