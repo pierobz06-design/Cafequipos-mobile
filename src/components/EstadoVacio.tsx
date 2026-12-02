@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { colores, espacios, letras } from '../utils/theme';
@@ -6,18 +6,22 @@ import { colores, espacios, letras } from '../utils/theme';
 interface Props {
   titulo: string;
   mensaje: string;
+  icono?: string;
+  children?: ReactNode;
 }
 
-// lista sin resultados
-export const EstadoVacio = ({ titulo, mensaje }: Props) => (
+// lista sin resultados o con error
+export const EstadoVacio = ({
+  titulo,
+  mensaje,
+  icono = 'clipboard-text-search-outline',
+  children,
+}: Props) => (
   <View style={styles.contenedor}>
-    <Icon
-      name="clipboard-text-search-outline"
-      size={56}
-      color={colores.secundario}
-    />
+    <Icon name={icono} size={56} color={colores.secundario} />
     <Text style={styles.titulo}>{titulo}</Text>
     <Text style={styles.mensaje}>{mensaje}</Text>
+    {children}
   </View>
 );
 

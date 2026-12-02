@@ -9,19 +9,33 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { AvisoSincronizacion } from '../components/AvisoSincronizacion';
 import { BarraBusqueda } from '../components/BarraBusqueda';
+import { Boton } from '../components/Boton';
 import { EstadoVacio } from '../components/EstadoVacio';
 import { FiltroEstados } from '../components/FiltroEstados';
 import { PedidoCard } from '../components/PedidoCard';
 import { PressableAnimado } from '../components/PressableAnimado';
 import { usePedidos } from '../context/PedidosContext';
+import { useToast } from '../context/ToastContext';
 import { FiltroEstado, Pedido } from '../models/pedido';
 import { ScreenProps } from '../navigation/types';
 import { contarPorEstado, filtrarPedidos } from '../utils/pedidos';
 import { colores, espacios, letras, radios, sombra } from '../utils/theme';
 
 export const ListaPedidosScreen = ({ navigation }: ScreenProps<'Lista'>) => {
-  const { pedidos, cargando, refrescando, refrescar } = usePedidos();
+  const {
+    pedidos,
+    cargando,
+    refrescando,
+    refrescar,
+    recargar,
+    error,
+    conectado,
+    sincronizando,
+    pendientes,
+  } = usePedidos();
+  const { mostrarToast } = useToast();
   const insets = useSafeAreaInsets();
 
   // filtros de la lista
@@ -35,7 +49,7 @@ export const ListaPedidosScreen = ({ navigation }: ScreenProps<'Lista'>) => {
   const conteo = useMemo(() => contarPorEstado(pedidos), [pedidos]);
 
   const abrirDetalle = useCallback(
-    (id: number) => navigation.navigate('Detalle', { id }),
+    (id: string) => navigation.navigate('Detalle', { id }),
     [navigation],
   );
 
@@ -46,11 +60,36 @@ export const ListaPedidosScreen = ({ navigation }: ScreenProps<'Lista'>) => {
     [abrirDetalle],
   );
 
+  // deslizar hacia abajo: sincroniza si hay internet
+  const alRefrescar = async () => {
+    const resultado = await refrescar();
+    if (!resultado) {
+      mostrarToast('Sin internet. Se muestran los pedidos guardados', 'error');
+    } else if (resultado.fallidos > 0 || !resultado.descargado) {
+      mostrarToast('No se pudo sincronizar todo, se reintentará', 'error');
+    } else {
+      mostrarToast('Pedidos sincronizados');
+    }
+  };
+
   if (cargando) {
     return (
       <View style={styles.cargando}>
         <ActivityIndicator size="large" color={colores.primario} />
         <Text style={styles.textoCarga}>Cargando pedidos...</Text>
+      </View>
+    );
+  }
+
+  if (error) {
+    return (
+      <View style={styles.cargando}>
+        <EstadoVacio
+          icono="database-alert-outline"
+          titulo="No se pudo cargar"
+          mensaje={error}>
+          <Boton titulo="Reintentar" icono="refresh" onPress={recargar} />
+        </EstadoVacio>
       </View>
     );
   }
@@ -62,12 +101,17 @@ export const ListaPedidosScreen = ({ navigation }: ScreenProps<'Lista'>) => {
       <View style={styles.buscador}>
         <BarraBusqueda valor={busqueda} onChange={setBusqueda} />
       </View>
+      <AvisoSincronizacion
+        conectado={conectado}
+        sincronizando={sincronizando}
+        pendientes={pendientes}
+      />
       <FiltroEstados valor={filtro} conteo={conteo} onChange={setFiltro} />
 
       {/* lista de pedidos */}
       <FlatList
         data={visibles}
-        keyExtractor={pedido => String(pedido.id)}
+        keyExtractor={pedido => pedido.id}
         renderItem={renderPedido}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
@@ -87,7 +131,7 @@ export const ListaPedidosScreen = ({ navigation }: ScreenProps<'Lista'>) => {
         refreshControl={
           <RefreshControl
             refreshing={refrescando}
-            onRefresh={refrescar}
+            onRefresh={alRefrescar}
             colors={[colores.primario]}
             tintColor={colores.primario}
           />

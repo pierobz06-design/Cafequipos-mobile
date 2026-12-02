@@ -17,12 +17,25 @@ import { PantallaFormulario } from '../components/PantallaFormulario';
 import { SelectorOpciones } from '../components/SelectorOpciones';
 import { usePedidos } from '../context/PedidosContext';
 import { useToast } from '../context/ToastContext';
-import { CambiosPedido, Pedido } from '../models/pedido';
+import { EdicionPedido, Pedido } from '../models/pedido';
 import { ScreenProps } from '../navigation/types';
 import { buscarOpcion, ESTADOS, PRIORIDADES, TIPOS } from '../utils/constants';
-import { formatearFecha, formatearId, obtenerCambios } from '../utils/pedidos';
+import {
+  calcularTotal,
+  formatearFecha,
+  formatearId,
+  formatearSoles,
+  obtenerCambios,
+} from '../utils/pedidos';
 import { colores, espacios, letras, radios, sombra } from '../utils/theme';
-import { DESCRIPCION_MAX, validarDescripcion } from '../utils/validaciones';
+import {
+  DESCRIPCION_MAX,
+  soloDigitos,
+  soloMonto,
+  validarCantidad,
+  validarDescripcion,
+  validarPrecio,
+} from '../utils/validaciones';
 
 export const DetallePedidoScreen = ({
   navigation,
@@ -43,53 +56,90 @@ interface ContenidoProps {
   onSalir: () => void;
 }
 
+type ErroresEdicion = Partial<
+  Record<'descripcion' | 'cantidad' | 'precio', string>
+>;
+
+const edicionDe = (pedido: Pedido): EdicionPedido => ({
+  estado: pedido.estado,
+  prioridad: pedido.prioridad,
+  descripcion: pedido.descripcion,
+  cantidad: String(pedido.cantidad),
+  precio: String(pedido.precio),
+});
+
 const DetalleContenido = ({ pedido, onSalir }: ContenidoProps) => {
   const { actualizarPedido, eliminarPedido } = usePedidos();
   const { mostrarToast } = useToast();
 
   // estados del formulario
-  const [edicion, setEdicion] = useState<Required<CambiosPedido>>({
-    estado: pedido.estado,
-    prioridad: pedido.prioridad,
-    descripcion: pedido.descripcion,
-  });
-  const [errorDescripcion, setErrorDescripcion] = useState<string>();
+  const [edicion, setEdicion] = useState<EdicionPedido>(() =>
+    edicionDe(pedido),
+  );
+  const [errores, setErrores] = useState<ErroresEdicion>({});
+  const [guardando, setGuardando] = useState(false);
 
   const cambios = obtenerCambios(pedido, edicion);
   const hayCambios = Object.keys(cambios).length > 0;
+  const cancelado = edicion.estado === 'CANCELADO';
 
-  const cambiar = (campo: Partial<CambiosPedido>) => {
+  const cambiar = (campo: Partial<EdicionPedido>) => {
     setEdicion(actual => ({ ...actual, ...campo }));
+    setErrores(actual => {
+      const siguiente = { ...actual };
+      (Object.keys(campo) as (keyof ErroresEdicion)[]).forEach(clave => {
+        delete siguiente[clave];
+      });
+      return siguiente;
+    });
   };
 
   // guardar cambios
-  const guardar = () => {
-    const error = validarDescripcion(edicion.descripcion);
-    setErrorDescripcion(error);
-    if (error) {
+  const guardar = async () => {
+    const nuevos: ErroresEdicion = {
+      descripcion: validarDescripcion(edicion.descripcion),
+      cantidad: validarCantidad(edicion.cantidad),
+      precio: validarPrecio(edicion.precio),
+    };
+    const conError = Object.fromEntries(
+      Object.entries(nuevos).filter(([, valor]) => valor),
+    ) as ErroresEdicion;
+    setErrores(conError);
+    if (Object.keys(conError).length > 0) {
       mostrarToast('Revisa los campos marcados', 'error');
       return;
     }
-    actualizarPedido(pedido.id, cambios);
-    mostrarToast('Pedido actualizado');
+    setGuardando(true);
+    try {
+      await actualizarPedido(pedido.id, cambios);
+      mostrarToast('Pedido actualizado');
+    } catch {
+      mostrarToast('No se pudo actualizar el pedido', 'error');
+    } finally {
+      setGuardando(false);
+    }
   };
 
   // eliminar con confirmacion
   const confirmarEliminar = () => {
     Alert.alert(
       'Eliminar pedido',
-      `¿Seguro que quieres eliminar el pedido ${formatearId(pedido.id)} de ${
-        pedido.clienteNombre
-      }?`,
+      `¿Seguro que quieres eliminar el pedido ${formatearId(
+        pedido.numero,
+      )} de ${pedido.clienteNombre}?`,
       [
         { text: 'Cancelar', style: 'cancel' },
         {
           text: 'Eliminar',
           style: 'destructive',
-          onPress: () => {
-            eliminarPedido(pedido.id);
-            mostrarToast('Pedido eliminado');
-            onSalir();
+          onPress: async () => {
+            try {
+              await eliminarPedido(pedido.id);
+              mostrarToast('Pedido eliminado');
+              onSalir();
+            } catch {
+              mostrarToast('No se pudo eliminar el pedido', 'error');
+            }
           },
         },
       ],
@@ -105,7 +155,7 @@ const DetalleContenido = ({ pedido, onSalir }: ContenidoProps) => {
           <View style={styles.titulos}>
             <Text style={styles.producto}>{pedido.producto}</Text>
             <Text style={styles.meta}>
-              {`${formatearId(pedido.id)} · ${
+              {`${formatearId(pedido.numero)} · ${
                 buscarOpcion(TIPOS, pedido.tipo).etiqueta
               }`}
             </Text>
@@ -114,6 +164,14 @@ const DetalleContenido = ({ pedido, onSalir }: ContenidoProps) => {
         <View style={styles.chips}>
           <Chip opcion={buscarOpcion(ESTADOS, pedido.estado)} />
           <Chip opcion={buscarOpcion(PRIORIDADES, pedido.prioridad)} />
+        </View>
+        <View style={styles.importe}>
+          <Text style={styles.textoImporte}>
+            {`${pedido.cantidad} × ${formatearSoles(pedido.precio)}`}
+          </Text>
+          <Text style={styles.total}>
+            {formatearSoles(calcularTotal(pedido))}
+          </Text>
         </View>
         <View style={styles.dato}>
           <Icon name="account" size={20} color={colores.secundario} />
@@ -135,37 +193,95 @@ const DetalleContenido = ({ pedido, onSalir }: ContenidoProps) => {
             {formatearFecha(pedido.fechaRegistro)}
           </Text>
         </View>
+        <View style={styles.dato}>
+          <Icon
+            name={
+              pedido.sincronizado ? 'cloud-check-outline' : 'cloud-upload-outline'
+            }
+            size={20}
+            color={pedido.sincronizado ? colores.exito : colores.aviso}
+          />
+          <Text style={styles.textoDato}>
+            {pedido.sincronizado
+              ? 'Guardado en la nube'
+              : 'Guardado en el celular, falta sincronizar'}
+          </Text>
+        </View>
       </View>
 
       {/* editar pedido */}
       <View style={styles.card}>
         <Text style={styles.seccion}>Actualizar pedido</Text>
-        <LineaEstado
-          valor={edicion.estado}
-          onChange={estado => cambiar({ estado })}
-        />
+        {!cancelado && (
+          <LineaEstado
+            valor={edicion.estado}
+            onChange={estado => cambiar({ estado })}
+          />
+        )}
+        <Pressable
+          accessibilityRole="switch"
+          accessibilityState={{ checked: cancelado }}
+          onPress={() =>
+            cambiar({
+              estado: cancelado
+                ? pedido.estado === 'CANCELADO'
+                  ? 'PENDIENTE'
+                  : pedido.estado
+                : 'CANCELADO',
+            })
+          }
+          style={[styles.cancelar, cancelado && styles.cancelarActivo]}>
+          <Icon
+            name={cancelado ? 'restore' : 'close-circle-outline'}
+            size={20}
+            color={colores.error}
+          />
+          <Text style={styles.textoCancelar}>
+            {cancelado ? 'Pedido cancelado · tocar para reactivar' : 'Marcar como cancelado'}
+          </Text>
+        </Pressable>
         <SelectorOpciones
           etiqueta="Prioridad"
           opciones={PRIORIDADES}
           valor={edicion.prioridad}
           onChange={prioridad => cambiar({ prioridad })}
         />
+        <View style={styles.fila}>
+          <View style={styles.columnaCorta}>
+            <Campo
+              etiqueta="Cantidad"
+              value={edicion.cantidad}
+              onChangeText={texto => cambiar({ cantidad: soloDigitos(texto) })}
+              error={errores.cantidad}
+              keyboardType="number-pad"
+              maxLength={2}
+            />
+          </View>
+          <View style={styles.columna}>
+            <Campo
+              etiqueta="Precio unitario (S/)"
+              value={edicion.precio}
+              onChangeText={texto => cambiar({ precio: soloMonto(texto) })}
+              error={errores.precio}
+              keyboardType="decimal-pad"
+              maxLength={9}
+            />
+          </View>
+        </View>
         <Campo
           etiqueta="Descripción"
           value={edicion.descripcion}
-          onChangeText={descripcion => {
-            cambiar({ descripcion });
-            setErrorDescripcion(undefined);
-          }}
-          error={errorDescripcion}
+          onChangeText={descripcion => cambiar({ descripcion })}
+          error={errores.descripcion}
           maxLength={DESCRIPCION_MAX}
           multiline
         />
         <Boton
-          titulo="Guardar cambios"
+          titulo={guardando ? 'Guardando...' : 'Guardar cambios'}
           icono="content-save-outline"
           onPress={guardar}
           deshabilitado={!hayCambios}
+          cargando={guardando}
         />
       </View>
 
@@ -209,6 +325,23 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: espacios.sm,
   },
+  importe: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: espacios.md,
+    borderRadius: radios.md,
+    backgroundColor: colores.superficieSuave,
+  },
+  textoImporte: {
+    fontSize: letras.normal,
+    color: colores.textoSuave,
+  },
+  total: {
+    fontSize: letras.titulo,
+    fontWeight: '800',
+    color: colores.primario,
+  },
   dato: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -227,5 +360,35 @@ const styles = StyleSheet.create({
     fontSize: letras.titulo,
     fontWeight: '700',
     color: colores.texto,
+  },
+  cancelar: {
+    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espacios.sm,
+    paddingHorizontal: espacios.md,
+    borderWidth: 1,
+    borderColor: colores.borde,
+    borderRadius: radios.md,
+  },
+  cancelarActivo: {
+    borderColor: colores.error,
+    backgroundColor: colores.errorFondo,
+  },
+  textoCancelar: {
+    flex: 1,
+    fontSize: letras.normal,
+    fontWeight: '600',
+    color: colores.error,
+  },
+  fila: {
+    flexDirection: 'row',
+    gap: espacios.md,
+  },
+  columnaCorta: {
+    width: 110,
+  },
+  columna: {
+    flex: 1,
   },
 });

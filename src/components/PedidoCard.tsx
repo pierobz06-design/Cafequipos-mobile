@@ -3,7 +3,12 @@ import { StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { Pedido } from '../models/pedido';
 import { buscarOpcion, ESTADOS, PRIORIDADES, TIPOS } from '../utils/constants';
-import { formatearFecha, formatearId } from '../utils/pedidos';
+import {
+  calcularTotal,
+  formatearFecha,
+  formatearId,
+  formatearSoles,
+} from '../utils/pedidos';
 import { colores, espacios, letras, radios, sombra } from '../utils/theme';
 import { Chip } from './Chip';
 import { IconoTipo } from './IconoTipo';
@@ -11,7 +16,7 @@ import { PressableAnimado } from './PressableAnimado';
 
 interface Props {
   pedido: Pedido;
-  onPress: (id: number) => void;
+  onPress: (id: string) => void;
 }
 
 // tarjeta de pedido
@@ -27,7 +32,7 @@ export const PedidoCard = memo(({ pedido, onPress }: Props) => (
           {pedido.clienteNombre}
         </Text>
         <Text style={styles.producto} numberOfLines={1}>
-          {pedido.producto}
+          {`${pedido.cantidad} × ${pedido.producto}`}
         </Text>
       </View>
       <Icon name="chevron-right" size={24} color={colores.textoSuave} />
@@ -36,10 +41,22 @@ export const PedidoCard = memo(({ pedido, onPress }: Props) => (
     <View style={styles.chips}>
       <Chip opcion={buscarOpcion(ESTADOS, pedido.estado)} />
       <Chip opcion={buscarOpcion(PRIORIDADES, pedido.prioridad)} />
+      <Text style={styles.total}>{formatearSoles(calcularTotal(pedido))}</Text>
     </View>
 
     <View style={styles.pie}>
-      <Text style={styles.meta}>{formatearId(pedido.id)}</Text>
+      <View style={styles.codigo}>
+        <Text style={styles.meta}>{formatearId(pedido.numero)}</Text>
+        {/* nube con flecha: guardado solo en el celular */}
+        <Icon
+          name={pedido.sincronizado ? 'cloud-check-outline' : 'cloud-upload-outline'}
+          size={16}
+          color={pedido.sincronizado ? colores.exito : colores.aviso}
+          accessibilityLabel={
+            pedido.sincronizado ? 'Sincronizado' : 'Pendiente de sincronizar'
+          }
+        />
+      </View>
       <Text style={styles.meta}>{formatearFecha(pedido.fechaRegistro)}</Text>
     </View>
   </PressableAnimado>
@@ -73,10 +90,23 @@ const styles = StyleSheet.create({
   chips: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    alignItems: 'center',
     gap: espacios.sm,
+  },
+  total: {
+    marginLeft: 'auto',
+    fontSize: letras.media,
+    fontWeight: '700',
+    color: colores.primario,
+  },
+  codigo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espacios.xs,
   },
   pie: {
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'space-between',
   },
   meta: {
