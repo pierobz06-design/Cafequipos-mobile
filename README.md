@@ -31,27 +31,21 @@ Estados: `PENDIENTE` → `EN_PREPARACION` → `ENTREGADO`, o `CANCELADO`.
 npm install
 ```
 
-Credenciales de Firebase: `.env.example` ya tiene los datos del proyecto, solo hay que copiarlo a `.env`.
-
-```bash
-cp .env.example .env
-```
+Credenciales de Firebase: copiar `.env.example` a `.env` y llenar los datos de la app web (Consola de Firebase → Configuración del proyecto → Tus apps).
 
 ```
-FIREBASE_API_KEY=AIzaSyDeOC3WksTeE8jGqVpwHxdLZ92EuRtHfzA
-FIREBASE_AUTH_DOMAIN=cafequipos-mobile-3a87b.firebaseapp.com
-FIREBASE_PROJECT_ID=cafequipos-mobile-3a87b
-FIREBASE_STORAGE_BUCKET=cafequipos-mobile-3a87b.firebasestorage.app
-FIREBASE_MESSAGING_SENDER_ID=519808147281
-FIREBASE_APP_ID=1:519808147281:web:5bdceec6ca96ca9a62bd70
+FIREBASE_API_KEY=
+FIREBASE_AUTH_DOMAIN=
+FIREBASE_PROJECT_ID=
+FIREBASE_STORAGE_BUCKET=
+FIREBASE_MESSAGING_SENDER_ID=
+FIREBASE_APP_ID=
 FIREBASE_EMULADOR_HOST=
 ```
 
-Son los datos públicos de la app web de Firebase (los mismos que van dentro del APK). Lo que protege la información son las reglas de `firestore.rules`.
-
 `FIREBASE_EMULADOR_HOST` va vacío. Solo se llena con `10.0.2.2` para probar contra el emulador local de Firebase (`npx firebase-tools emulators:start --project demo-cafequipos`) sin tocar la base real.
 
-Para usar otro proyecto de Firebase: activar Authentication con Correo/contraseña, crear Firestore, poner sus datos en `.env` y subir las reglas y el catálogo inicial:
+En el proyecto de Firebase hay que activar Authentication con Correo/contraseña y crear Firestore. Las reglas y el catálogo inicial se suben con:
 
 ```bash
 npx firebase-tools deploy --only firestore:rules --project <id-del-proyecto>
