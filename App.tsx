@@ -10,13 +10,13 @@ function App() {
   return (
     <SafeAreaProvider>
       <StatusBar barStyle="light-content" />
-      <AuthProvider>
-        <PedidosProvider>
-          <ToastProvider>
+      <ToastProvider>
+        <AuthProvider>
+          <PedidosProvider>
             <AppNavigator />
-          </ToastProvider>
-        </PedidosProvider>
-      </AuthProvider>
+          </PedidosProvider>
+        </AuthProvider>
+      </ToastProvider>
     </SafeAreaProvider>
   );
 }

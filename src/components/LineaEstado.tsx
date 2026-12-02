@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { EstadoPedido } from '../models/pedido';
-import { ESTADOS } from '../utils/constants';
+import { ESTADOS_FLUJO as ESTADOS } from '../utils/constants';
 import { colores, espacios, letras, radios } from '../utils/theme';
 
 interface Props {
@@ -10,7 +10,7 @@ interface Props {
   onChange: (estado: EstadoPedido) => void;
 }
 
-// avance del pedido
+// avance del pedido (cancelado se marca aparte)
 export const LineaEstado = ({ valor, onChange }: Props) => {
   const posicion = ESTADOS.findIndex(estado => estado.valor === valor);
 

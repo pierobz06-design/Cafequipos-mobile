@@ -6,25 +6,26 @@ import React, {
   useEffect,
   useMemo,
   useReducer,
+  useRef,
 } from 'react';
+import * as repositorio from '../database/pedidosRepository';
+import { useConexion } from '../hooks/useConexion';
 import { CambiosPedido, NuevoPedido, Pedido } from '../models/pedido';
 import {
-  construirPedido,
-  obtenerPedidosIniciales,
-  simularRefresco,
-} from '../services/pedidosService';
-import { pedidosDeUsuario } from '../utils/pedidos';
+  ResultadoSincronizacion,
+  sincronizarPedidos,
+} from '../services/sincronizacion';
+import { construirPedido } from '../utils/pedidos';
 import { useAuth } from './AuthContext';
-import { estadoInicial, pedidosReducer } from './pedidosReducer';
+import { estadoInicial, PedidosState, pedidosReducer } from './pedidosReducer';
 
-interface PedidosContextValue {
-  pedidos: Pedido[];
-  cargando: boolean;
-  refrescando: boolean;
-  agregarPedido: (datos: NuevoPedido) => void;
-  actualizarPedido: (id: number, cambios: CambiosPedido) => void;
-  eliminarPedido: (id: number) => void;
-  refrescar: () => Promise<void>;
+interface PedidosContextValue extends PedidosState {
+  conectado: boolean;
+  agregarPedido: (datos: NuevoPedido) => Promise<Pedido>;
+  actualizarPedido: (id: string, cambios: CambiosPedido) => Promise<void>;
+  eliminarPedido: (id: string) => Promise<void>;
+  refrescar: () => Promise<ResultadoSincronizacion | null>;
+  recargar: () => Promise<void>;
 }
 
 const PedidosContext = createContext<PedidosContextValue | undefined>(
@@ -34,69 +35,131 @@ const PedidosContext = createContext<PedidosContextValue | undefined>(
 export const PedidosProvider = ({ children }: { children: ReactNode }) => {
   const [state, dispatch] = useReducer(pedidosReducer, estadoInicial);
   const { usuario } = useAuth();
+  const conectado = useConexion();
+  const usuarioId = usuario?.id;
 
-  // cada cuenta ve solo sus pedidos
-  const pedidos = useMemo(
-    () => pedidosDeUsuario(state.pedidos, usuario?.id),
-    [state.pedidos, usuario],
-  );
+  // para leer el valor actual dentro de los callbacks
+  const conectadoRef = useRef(conectado);
+  conectadoRef.current = conectado;
 
-  // cargar datos iniciales
+  // leer lo guardado en SQLite
+  const recargar = useCallback(async () => {
+    if (!usuarioId) {
+      return;
+    }
+    try {
+      const [pedidos, pendientes] = await Promise.all([
+        repositorio.listarPedidos(usuarioId),
+        repositorio.contarPendientes(usuarioId),
+      ]);
+      dispatch({ type: 'CARGA_LISTA', pedidos, pendientes });
+    } catch {
+      dispatch({
+        type: 'CARGA_ERROR',
+        error: 'No se pudieron leer los pedidos guardados en el celular',
+      });
+    }
+  }, [usuarioId]);
+
+  // subir pendientes y traer cambios de Firebase, solo si hay internet
+  const sincronizar = useCallback(async () => {
+    if (!usuarioId || !conectadoRef.current) {
+      return null;
+    }
+    dispatch({ type: 'SINCRONIZACION_INICIO' });
+    try {
+      return await sincronizarPedidos(usuarioId);
+    } catch {
+      return null;
+    } finally {
+      await recargar();
+      dispatch({ type: 'SINCRONIZACION_FIN' });
+    }
+  }, [usuarioId, recargar]);
+
+  // al entrar: primero lo local (funciona sin internet), luego la nube
   useEffect(() => {
-    let activo = true;
-    obtenerPedidosIniciales().then(iniciales => {
-      if (activo) {
-        dispatch({ type: 'CARGA_LISTA', pedidos: iniciales });
-      }
-    });
-    return () => {
-      activo = false;
-    };
-  }, []);
+    if (!usuarioId) {
+      dispatch({ type: 'LIMPIAR' });
+      return;
+    }
+    dispatch({ type: 'CARGA_INICIO' });
+    recargar().then(sincronizar);
+  }, [usuarioId, recargar, sincronizar]);
+
+  // cuando vuelve el internet se sincroniza solo
+  const estabaConectado = useRef(conectado);
+  useEffect(() => {
+    if (conectado && !estabaConectado.current) {
+      sincronizar();
+    }
+    estabaConectado.current = conectado;
+  }, [conectado, sincronizar]);
 
   const agregarPedido = useCallback(
-    (datos: NuevoPedido) => {
-      if (!usuario) {
-        return;
+    async (datos: NuevoPedido) => {
+      if (!usuarioId) {
+        throw new Error('No hay sesión');
       }
-      dispatch({
-        type: 'AGREGAR',
-        pedido: construirPedido(datos, state.pedidos, usuario.id),
-      });
+      const numero = await repositorio.siguienteNumero(usuarioId);
+      const pedido = construirPedido(datos, numero, usuarioId);
+      await repositorio.insertarPedido(pedido);
+      await recargar();
+      sincronizar();
+      return pedido;
     },
-    [state.pedidos, usuario],
+    [usuarioId, recargar, sincronizar],
   );
 
-  const actualizarPedido = useCallback((id: number, cambios: CambiosPedido) => {
-    dispatch({ type: 'ACTUALIZAR', id, cambios });
-  }, []);
+  const actualizarPedido = useCallback(
+    async (id: string, cambios: CambiosPedido) => {
+      await repositorio.actualizarPedido(id, cambios);
+      await recargar();
+      sincronizar();
+    },
+    [recargar, sincronizar],
+  );
 
-  const eliminarPedido = useCallback((id: number) => {
-    dispatch({ type: 'ELIMINAR', id });
-  }, []);
+  const eliminarPedido = useCallback(
+    async (id: string) => {
+      await repositorio.eliminarPedido(id);
+      await recargar();
+      sincronizar();
+    },
+    [recargar, sincronizar],
+  );
 
   const refrescar = useCallback(async () => {
     dispatch({ type: 'REFRESCO_INICIO' });
-    await simularRefresco();
-    dispatch({ type: 'REFRESCO_FIN' });
-  }, []);
+    try {
+      if (conectadoRef.current) {
+        return await sincronizar();
+      }
+      await recargar();
+      return null;
+    } finally {
+      dispatch({ type: 'REFRESCO_FIN' });
+    }
+  }, [sincronizar, recargar]);
 
   const value = useMemo(
     () => ({
       ...state,
-      pedidos,
+      conectado,
       agregarPedido,
       actualizarPedido,
       eliminarPedido,
       refrescar,
+      recargar,
     }),
     [
       state,
-      pedidos,
+      conectado,
       agregarPedido,
       actualizarPedido,
       eliminarPedido,
       refrescar,
+      recargar,
     ],
   );
 

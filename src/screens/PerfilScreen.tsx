@@ -31,7 +31,7 @@ const Dato = ({ icono, etiqueta, valor }: DatoProps) => (
 
 export const PerfilScreen = () => {
   const { usuario, cerrarSesion } = useAuth();
-  const { pedidos } = usePedidos();
+  const { pedidos, pendientes } = usePedidos();
   const { mostrarToast } = useToast();
   const insets = useSafeAreaInsets();
   const conteo = useMemo(() => contarPorEstado(pedidos), [pedidos]);
@@ -42,14 +42,22 @@ export const PerfilScreen = () => {
 
   // cerrar sesion con confirmacion
   const confirmarSalida = () => {
-    Alert.alert('Cerrar sesión', '¿Seguro que quieres cerrar tu sesión?', [
+    const mensaje =
+      pendientes > 0
+        ? `Tienes ${pendientes} pedido(s) sin sincronizar. Quedan guardados en este celular y se subirán cuando vuelvas a entrar con internet.`
+        : '¿Seguro que quieres cerrar tu sesión?';
+    Alert.alert('Cerrar sesión', mensaje, [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Cerrar sesión',
         style: 'destructive',
-        onPress: () => {
-          cerrarSesion();
-          mostrarToast('Sesión cerrada');
+        onPress: async () => {
+          try {
+            await cerrarSesion();
+            mostrarToast('Sesión cerrada');
+          } catch {
+            mostrarToast('No se pudo cerrar la sesión', 'error');
+          }
         },
       },
     ]);
@@ -181,10 +189,12 @@ const styles = StyleSheet.create({
   },
   resumen: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: espacios.sm,
   },
   cuadro: {
-    flex: 1,
+    flexGrow: 1,
+    flexBasis: '45%',
     alignItems: 'center',
     gap: espacios.xs,
     paddingVertical: espacios.md,
