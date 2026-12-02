@@ -1,0 +1,54 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logueado() {
+      return request.auth != null;
+    }
+
+    function esDueno(uid) {
+      return logueado() && request.auth.uid == uid;
+    }
+
+    function pedidoValido() {
+      let p = request.resource.data;
+      return p.usuarioId == request.auth.uid
+        && p.estado in ['PENDIENTE', 'EN_PREPARACION', 'ENTREGADO', 'CANCELADO']
+        && p.prioridad in ['BAJA', 'MEDIA', 'ALTA']
+        && p.tipo in ['CAFETERA', 'MOLINO', 'LICUADORA', 'HORNO']
+        && p.cantidad is int && p.cantidad > 0
+        && p.precio is number && p.precio > 0
+        && p.clienteNombre is string && p.clienteNombre.size() > 0;
+    }
+
+    // perfil de cada vendedor
+    match /usuarios/{uid} {
+      allow read, write: if esDueno(uid);
+    }
+
+    // reserva del nombre de usuario para que no se repita
+    match /nombresUsuario/{nombre} {
+      allow read: if logueado();
+      allow create: if logueado() && request.resource.data.uid == request.auth.uid;
+      allow delete: if logueado() && resource.data.uid == request.auth.uid;
+    }
+
+    // cada uno ve y modifica solo sus pedidos
+    match /pedidos/{id} {
+      allow read: if logueado() && resource.data.usuarioId == request.auth.uid;
+      allow create: if pedidoValido();
+      allow update: if logueado()
+        && resource.data.usuarioId == request.auth.uid
+        && pedidoValido();
+      allow delete: if logueado()
+        && (resource == null || resource.data.usuarioId == request.auth.uid);
+    }
+
+    // catalogo: se lee desde la app, se administra desde la consola
+    match /productos/{id} {
+      allow read: if logueado();
+      allow write: if false;
+    }
+  }
+}
