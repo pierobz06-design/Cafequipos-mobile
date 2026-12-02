@@ -6,17 +6,22 @@ import { colores, espacios, letras, radios } from '../utils/theme';
 interface Props {
   valor: string;
   onChange: (texto: string) => void;
+  placeholder?: string;
 }
 
-export const BarraBusqueda = ({ valor, onChange }: Props) => (
+export const BarraBusqueda = ({
+  valor,
+  onChange,
+  placeholder = 'Buscar cliente, producto o teléfono',
+}: Props) => (
   <View style={styles.barra}>
     <Icon name="magnify" size={22} color={colores.textoSuave} />
     <TextInput
       value={valor}
       onChangeText={onChange}
-      placeholder="Buscar cliente, producto o teléfono"
+      placeholder={placeholder}
       placeholderTextColor={colores.textoSuave}
-      accessibilityLabel="Buscar pedidos"
+      accessibilityLabel={placeholder}
       returnKeyType="search"
       style={styles.input}
     />

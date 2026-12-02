@@ -1,9 +1,11 @@
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { BotonPerfil } from '../components/BotonPerfil';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { AccionesCabecera } from '../components/AccionesCabecera';
 import { useAuth } from '../context/AuthContext';
 import { BienvenidaScreen } from '../screens/BienvenidaScreen';
+import { CatalogoScreen } from '../screens/CatalogoScreen';
 import { CrearPedidoScreen } from '../screens/CrearPedidoScreen';
 import { DetallePedidoScreen } from '../screens/DetallePedidoScreen';
 import { ListaPedidosScreen } from '../screens/ListaPedidosScreen';
@@ -15,11 +17,20 @@ import { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-const renderBotonPerfil = () => <BotonPerfil />;
+const renderAcciones = () => <AccionesCabecera />;
 
 // rutas de la app, cambian segun haya sesion o no
 export const AppNavigator = () => {
-  const { usuario } = useAuth();
+  const { usuario, iniciando } = useAuth();
+
+  // revisando si habia una sesion guardada
+  if (iniciando) {
+    return (
+      <View style={styles.cargando}>
+        <ActivityIndicator size="large" color={colores.acento} />
+      </View>
+    );
+  }
 
   return (
     <NavigationContainer>
@@ -36,7 +47,7 @@ export const AppNavigator = () => {
             <Stack.Screen
               name="Lista"
               component={ListaPedidosScreen}
-              options={{ title: 'Pedidos', headerRight: renderBotonPerfil }}
+              options={{ title: 'Pedidos', headerRight: renderAcciones }}
             />
             <Stack.Screen
               name="Crear"
@@ -47,6 +58,11 @@ export const AppNavigator = () => {
               name="Detalle"
               component={DetallePedidoScreen}
               options={{ title: 'Detalle del pedido' }}
+            />
+            <Stack.Screen
+              name="Catalogo"
+              component={CatalogoScreen}
+              options={{ title: 'Catálogo' }}
             />
             <Stack.Screen
               name="Perfil"
@@ -77,3 +93,12 @@ export const AppNavigator = () => {
     </NavigationContainer>
   );
 };
+
+const styles = StyleSheet.create({
+  cargando: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colores.primarioOscuro,
+  },
+});

@@ -6,7 +6,8 @@ export type RootStackParamList = {
   Registro: undefined;
   Lista: undefined;
   Crear: undefined;
-  Detalle: { id: number };
+  Detalle: { id: string };
+  Catalogo: undefined;
   Perfil: undefined;
 };
 
