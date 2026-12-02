@@ -1,35 +1,65 @@
 // tipos del negocio
-export type EstadoPedido = 'PENDIENTE' | 'EN_PREPARACION' | 'ENTREGADO';
+export type EstadoPedido =
+  | 'PENDIENTE'
+  | 'EN_PREPARACION'
+  | 'ENTREGADO'
+  | 'CANCELADO';
 export type Prioridad = 'BAJA' | 'MEDIA' | 'ALTA';
 export type TipoEquipo = 'CAFETERA' | 'MOLINO' | 'LICUADORA' | 'HORNO';
 export type FiltroEstado = EstadoPedido | 'TODOS';
 
 // registro principal
 export interface Pedido {
-  id: number;
+  id: string; // se genera en el celular y es el mismo id del documento en Firestore
+  numero: number; // correlativo que se muestra como #0001
   clienteNombre: string;
   telefono: string;
   producto: string;
   tipo: TipoEquipo;
   prioridad: Prioridad;
   descripcion: string;
+  cantidad: number;
+  precio: number; // precio unitario en soles
   estado: EstadoPedido;
   fechaRegistro: string;
-  usuarioId: number;
+  fechaActualizacion: string;
+  usuarioId: string;
+  sincronizado: boolean;
 }
 
-// datos del formulario de registro
-export type NuevoPedido = Omit<
+// lo que se llena al registrar
+export type NuevoPedido = Pick<
   Pedido,
-  'id' | 'estado' | 'fechaRegistro' | 'usuarioId'
+  | 'clienteNombre'
+  | 'telefono'
+  | 'producto'
+  | 'tipo'
+  | 'prioridad'
+  | 'descripcion'
+  | 'cantidad'
+  | 'precio'
 >;
+
+// en el formulario cantidad y precio son texto
+export type FormularioPedido = Omit<NuevoPedido, 'cantidad' | 'precio'> & {
+  cantidad: string;
+  precio: string;
+};
 
 // datos que se pueden editar
 export type CambiosPedido = Partial<
-  Pick<Pedido, 'estado' | 'prioridad' | 'descripcion'>
+  Pick<Pedido, 'estado' | 'prioridad' | 'descripcion' | 'cantidad' | 'precio'>
 >;
 
-export type ErroresPedido = Partial<Record<keyof NuevoPedido, string>>;
+export type EdicionPedido = Pick<
+  Pedido,
+  'estado' | 'prioridad' | 'descripcion'
+> & {
+  cantidad: string;
+  precio: string;
+};
+
+export type ErroresPedido = Partial<Record<keyof FormularioPedido, string>>;
 
 // datos para pintar chips y selectores
 export interface OpcionVisual<T> {
