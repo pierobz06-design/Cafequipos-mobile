@@ -1,9 +1,9 @@
 // area de trabajo del usuario
 export type Cargo = 'VENTAS' | 'ALMACEN' | 'TECNICO';
 
-// datos que se muestran en la app
+// perfil que se guarda en Firestore (la contraseña la maneja Firebase Auth)
 export interface Usuario {
-  id: number;
+  id: string; // uid de Firebase Auth
   nombre: string;
   usuario: string;
   correo: string;
@@ -12,13 +12,8 @@ export interface Usuario {
   fechaRegistro: string;
 }
 
-// cuenta guardada con su contraseña
-export interface Cuenta extends Usuario {
-  clave: string;
-}
-
 export interface DatosLogin {
-  usuario: string;
+  correo: string;
   clave: string;
 }
 

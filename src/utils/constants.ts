@@ -30,7 +30,19 @@ export const ESTADOS: OpcionVisual<EstadoPedido>[] = [
     color: colores.exito,
     fondo: colores.exitoFondo,
   },
+  {
+    valor: 'CANCELADO',
+    etiqueta: 'Cancelado',
+    icono: 'close-circle-outline',
+    color: colores.error,
+    fondo: colores.errorFondo,
+  },
 ];
+
+// estados que siguen el avance normal del pedido
+export const ESTADOS_FLUJO = ESTADOS.filter(
+  estado => estado.valor !== 'CANCELADO',
+);
 
 // prioridades
 export const PRIORIDADES: OpcionVisual<Prioridad>[] = [
@@ -88,21 +100,6 @@ export const TIPOS: OpcionVisual<TipoEquipo>[] = [
     fondo: colores.superficieSuave,
   },
 ];
-
-// sugerencias de producto por tipo
-export const CATALOGO: Record<TipoEquipo, string[]> = {
-  CAFETERA: [
-    'Cafetera espresso La Marzocco Linea Mini',
-    'Cafetera espresso Nuova Simonelli Appia Life',
-    'Cafetera automática Jura GIGA X8',
-  ],
-  MOLINO: ['Molino Mahlkönig E65S', 'Molino Eureka Mignon Specialita'],
-  LICUADORA: [
-    'Licuadora Vitamix The Quiet One',
-    'Licuadora Blendtec Stealth 885',
-  ],
-  HORNO: ['Horno convector Unox XFT133', 'Horno combinado Rational iCombi Pro'],
-};
 
 // buscar datos visuales de una opcion
 export const buscarOpcion = <T>(

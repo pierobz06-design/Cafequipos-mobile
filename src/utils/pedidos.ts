@@ -1,7 +1,10 @@
 import {
   CambiosPedido,
+  EdicionPedido,
   EstadoPedido,
   FiltroEstado,
+  FormularioPedido,
+  NuevoPedido,
   Pedido,
 } from '../models/pedido';
 
@@ -9,11 +12,43 @@ import {
 const normalizar = (texto: string): string =>
   texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
-// pedidos de la cuenta con sesion
-export const pedidosDeUsuario = (
-  pedidos: Pedido[],
-  usuarioId: number | undefined,
-): Pedido[] => pedidos.filter(pedido => pedido.usuarioId === usuarioId);
+// id parecido a los de Firestore, se puede generar sin internet
+const LETRAS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+export const generarId = (): string => {
+  let id = '';
+  for (let i = 0; i < 20; i++) {
+    id += LETRAS.charAt(Math.floor(Math.random() * LETRAS.length));
+  }
+  return id;
+};
+
+// pasar el formulario a datos del pedido
+export const datosDelFormulario = (form: FormularioPedido): NuevoPedido => ({
+  ...form,
+  clienteNombre: form.clienteNombre.trim(),
+  producto: form.producto.trim(),
+  descripcion: form.descripcion.trim(),
+  cantidad: Number(form.cantidad),
+  precio: Number(form.precio),
+});
+
+// armar pedido nuevo
+export const construirPedido = (
+  datos: NuevoPedido,
+  numero: number,
+  usuarioId: string,
+  id: string = generarId(),
+  ahora: string = new Date().toISOString(),
+): Pedido => ({
+  ...datos,
+  id,
+  numero,
+  estado: 'PENDIENTE',
+  fechaRegistro: ahora,
+  fechaActualizacion: ahora,
+  usuarioId,
+  sincronizado: false,
+});
 
 // filtrar por estado y texto
 export const filtrarPedidos = (
@@ -28,7 +63,7 @@ export const filtrarPedidos = (
     .filter(pedido =>
       normalizar(
         [
-          formatearId(pedido.id),
+          formatearId(pedido.numero),
           pedido.clienteNombre,
           pedido.telefono,
           pedido.producto,
@@ -47,6 +82,7 @@ export const contarPorEstado = (
     PENDIENTE: 0,
     EN_PREPARACION: 0,
     ENTREGADO: 0,
+    CANCELADO: 0,
   };
   pedidos.forEach(pedido => {
     conteo[pedido.estado] += 1;
@@ -57,10 +93,12 @@ export const contarPorEstado = (
 // comparar lo editado con el pedido
 export const obtenerCambios = (
   pedido: Pedido,
-  edicion: Required<CambiosPedido>,
+  edicion: EdicionPedido,
 ): CambiosPedido => {
   const cambios: CambiosPedido = {};
   const descripcion = edicion.descripcion.trim();
+  const cantidad = Number(edicion.cantidad);
+  const precio = Number(edicion.precio);
 
   if (edicion.estado !== pedido.estado) {
     cambios.estado = edicion.estado;
@@ -71,12 +109,27 @@ export const obtenerCambios = (
   if (descripcion !== pedido.descripcion) {
     cambios.descripcion = descripcion;
   }
+  if (edicion.cantidad.trim() !== '' && cantidad !== pedido.cantidad) {
+    cambios.cantidad = cantidad;
+  }
+  if (edicion.precio.trim() !== '' && precio !== pedido.precio) {
+    cambios.precio = precio;
+  }
   return cambios;
 };
 
+export const calcularTotal = (pedido: Pick<Pedido, 'cantidad' | 'precio'>) =>
+  Math.round(pedido.cantidad * pedido.precio * 100) / 100;
+
 // formatos
-export const formatearId = (id: number): string =>
-  `#${String(id).padStart(4, '0')}`;
+export const formatearId = (numero: number): string =>
+  `#${String(numero).padStart(4, '0')}`;
+
+// S/ 12,450.00
+export const formatearSoles = (monto: number): string => {
+  const [entero, decimales] = monto.toFixed(2).split('.');
+  return `S/ ${entero.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}.${decimales}`;
+};
 
 const dos = (valor: number) => String(valor).padStart(2, '0');
 

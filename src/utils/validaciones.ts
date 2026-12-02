@@ -1,4 +1,4 @@
-import { ErroresPedido, NuevoPedido } from '../models/pedido';
+import { ErroresPedido, FormularioPedido } from '../models/pedido';
 import {
   DatosLogin,
   DatosRegistro,
@@ -16,9 +16,40 @@ const NOMBRE = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' ]+$/;
 const USUARIO = /^[a-z0-9._]{4,20}$/;
 const CORREO = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/;
 const MENSAJE_TELEFONO = 'Debe tener 9 dígitos y empezar con 9';
+const CANTIDAD_MAX = 99;
+const PRECIO_MAX = 500000;
 
 // dejar solo numeros
 export const soloDigitos = (texto: string): string => texto.replace(/\D/g, '');
+
+// numeros con punto decimal, como maximo 2 decimales
+export const soloMonto = (texto: string): string => {
+  const limpio = texto.replace(',', '.').replace(/[^\d.]/g, '');
+  const [entero, ...resto] = limpio.split('.');
+  return resto.length ? `${entero}.${resto.join('').slice(0, 2)}` : entero;
+};
+
+export const validarCantidad = (cantidad: string): string | undefined => {
+  const valor = Number(cantidad);
+  if (!cantidad.trim() || !Number.isInteger(valor) || valor < 1) {
+    return 'Ingresa una cantidad mayor a 0';
+  }
+  if (valor > CANTIDAD_MAX) {
+    return `Máximo ${CANTIDAD_MAX} unidades por pedido`;
+  }
+  return undefined;
+};
+
+export const validarPrecio = (precio: string): string | undefined => {
+  const valor = Number(precio);
+  if (!precio.trim() || Number.isNaN(valor) || valor <= 0) {
+    return 'Ingresa el precio unitario';
+  }
+  if (valor > PRECIO_MAX) {
+    return 'El precio parece demasiado alto';
+  }
+  return undefined;
+};
 
 // validar descripcion
 export const validarDescripcion = (descripcion: string): string | undefined => {
@@ -36,7 +67,7 @@ export const validarDescripcion = (descripcion: string): string | undefined => {
 };
 
 // validar campos del pedido
-export const validarPedido = (datos: NuevoPedido): ErroresPedido => {
+export const validarPedido = (datos: FormularioPedido): ErroresPedido => {
   const errores: ErroresPedido = {};
 
   if (datos.clienteNombre.trim().length < 3) {
@@ -47,6 +78,15 @@ export const validarPedido = (datos: NuevoPedido): ErroresPedido => {
   }
   if (datos.producto.trim().length < 3) {
     errores.producto = 'Ingresa o elige un producto';
+  }
+
+  const errorCantidad = validarCantidad(datos.cantidad);
+  if (errorCantidad) {
+    errores.cantidad = errorCantidad;
+  }
+  const errorPrecio = validarPrecio(datos.precio);
+  if (errorPrecio) {
+    errores.precio = errorPrecio;
   }
 
   const errorDescripcion = validarDescripcion(datos.descripcion);
@@ -60,8 +100,8 @@ export const validarPedido = (datos: NuevoPedido): ErroresPedido => {
 // validar inicio de sesion
 export const validarLogin = (datos: DatosLogin): ErroresLogin => {
   const errores: ErroresLogin = {};
-  if (!datos.usuario.trim()) {
-    errores.usuario = 'Ingresa tu usuario o correo';
+  if (!CORREO.test(normalizarUsuario(datos.correo))) {
+    errores.correo = 'Ingresa un correo válido';
   }
   if (!datos.clave) {
     errores.clave = 'Ingresa tu contraseña';

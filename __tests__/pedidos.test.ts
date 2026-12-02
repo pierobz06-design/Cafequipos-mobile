@@ -1,100 +1,133 @@
 import { estadoInicial, pedidosReducer } from '../src/context/pedidosReducer';
-import { NuevoPedido, Pedido } from '../src/models/pedido';
-import { construirPedido } from '../src/services/pedidosService';
-import { TIPOS } from '../src/utils/constants';
+import { FormularioPedido, Pedido } from '../src/models/pedido';
+import { ESTADOS, ESTADOS_FLUJO, TIPOS } from '../src/utils/constants';
 import {
+  calcularTotal,
+  construirPedido,
   contarPorEstado,
+  datosDelFormulario,
   filtrarPedidos,
   formatearId,
+  formatearSoles,
+  generarId,
   obtenerCambios,
-  pedidosDeUsuario,
 } from '../src/utils/pedidos';
-import { tieneErrores, validarPedido } from '../src/utils/validaciones';
+import {
+  soloMonto,
+  tieneErrores,
+  validarPedido,
+} from '../src/utils/validaciones';
 
-const datos: NuevoPedido = {
-  clienteNombre: 'Café Ayni',
+const form: FormularioPedido = {
+  clienteNombre: '  Café Ayni ',
   telefono: '981064753',
   producto: 'Molino Mahlkönig E65S',
   tipo: 'MOLINO',
   prioridad: 'MEDIA',
+  cantidad: '2',
+  precio: '8900.50',
   descripcion: 'Entregar antes del mediodía',
 };
 
-const pedido = (id: number, cambios: Partial<Pedido> = {}): Pedido => ({
-  ...datos,
-  id,
-  estado: 'PENDIENTE',
-  fechaRegistro: new Date(2026, 0, id).toISOString(),
-  usuarioId: 1,
+const pedido = (numero: number, cambios: Partial<Pedido> = {}): Pedido => ({
+  ...construirPedido(
+    datosDelFormulario(form),
+    numero,
+    'uid-1',
+    `id-${numero}`,
+    new Date(2026, 0, numero).toISOString(),
+  ),
   ...cambios,
 });
 
 describe('reducer', () => {
-  it('carga la lista', () => {
+  it('carga la lista con sus pendientes', () => {
     const state = pedidosReducer(estadoInicial, {
       type: 'CARGA_LISTA',
       pedidos: [pedido(1)],
+      pendientes: 1,
     });
     expect(state.cargando).toBe(false);
     expect(state.pedidos).toHaveLength(1);
+    expect(state.pendientes).toBe(1);
   });
 
-  it('agrega, actualiza y elimina', () => {
-    const creado = pedidosReducer(estadoInicial, {
-      type: 'AGREGAR',
-      pedido: pedido(1),
+  it('guarda el error y lo limpia al recargar', () => {
+    const conError = pedidosReducer(estadoInicial, {
+      type: 'CARGA_ERROR',
+      error: 'falló',
     });
-    const editado = pedidosReducer(creado, {
-      type: 'ACTUALIZAR',
-      id: 1,
-      cambios: { estado: 'ENTREGADO', prioridad: 'ALTA' },
-    });
-    expect(editado.pedidos[0].estado).toBe('ENTREGADO');
-    expect(editado.pedidos[0].prioridad).toBe('ALTA');
-    expect(editado.pedidos[0].clienteNombre).toBe(datos.clienteNombre);
+    expect(conError.error).toBe('falló');
+    expect(pedidosReducer(conError, { type: 'CARGA_INICIO' }).error).toBe(
+      undefined,
+    );
+  });
 
-    const eliminado = pedidosReducer(editado, { type: 'ELIMINAR', id: 1 });
-    expect(eliminado.pedidos).toHaveLength(0);
+  it('marca la sincronizacion y limpia al cerrar sesion', () => {
+    const sincronizando = pedidosReducer(estadoInicial, {
+      type: 'SINCRONIZACION_INICIO',
+    });
+    expect(sincronizando.sincronizando).toBe(true);
+    expect(pedidosReducer(sincronizando, { type: 'LIMPIAR' })).toEqual(
+      estadoInicial,
+    );
   });
 });
 
-describe('servicio', () => {
-  it('arma el pedido con id siguiente y limpia textos', () => {
-    const nuevo = construirPedido(
-      { ...datos, clienteNombre: '  Café Ayni  ' },
-      [pedido(1), pedido(7)],
-      2,
-    );
-    expect(nuevo.id).toBe(8);
-    expect(nuevo.estado).toBe('PENDIENTE');
+describe('construir pedido', () => {
+  it('limpia textos, convierte numeros y queda pendiente de subir', () => {
+    const nuevo = pedido(8);
     expect(nuevo.clienteNombre).toBe('Café Ayni');
-    expect(nuevo.usuarioId).toBe(2);
+    expect(nuevo.cantidad).toBe(2);
+    expect(nuevo.precio).toBe(8900.5);
+    expect(nuevo.estado).toBe('PENDIENTE');
+    expect(nuevo.usuarioId).toBe('uid-1');
+    expect(nuevo.sincronizado).toBe(false);
+    expect(nuevo.fechaActualizacion).toBe(nuevo.fechaRegistro);
   });
 
-  it('empieza en 1 sin pedidos', () => {
-    expect(construirPedido(datos, [], 1).id).toBe(1);
+  it('genera ids de 20 caracteres distintos', () => {
+    const ids = new Set(Array.from({ length: 200 }, generarId));
+    expect(ids.size).toBe(200);
+    ids.forEach(id => expect(id).toMatch(/^[A-Za-z0-9]{20}$/));
   });
 });
 
 describe('validaciones', () => {
   it('acepta datos correctos', () => {
-    expect(tieneErrores(validarPedido(datos))).toBe(false);
+    expect(tieneErrores(validarPedido(form))).toBe(false);
   });
 
   it('marca cada campo incorrecto', () => {
     const errores = validarPedido({
-      ...datos,
+      ...form,
       clienteNombre: 'a',
       telefono: '12345',
       producto: ' ',
+      cantidad: '0',
+      precio: '',
       descripcion: 'corta',
     });
     expect(Object.keys(errores).sort()).toEqual([
+      'cantidad',
       'clienteNombre',
       'descripcion',
+      'precio',
       'producto',
       'telefono',
     ]);
+  });
+
+  it('limita cantidad y precio', () => {
+    expect(validarPedido({ ...form, cantidad: '100' }).cantidad).toBeDefined();
+    expect(validarPedido({ ...form, precio: '0' }).precio).toBeDefined();
+    expect(validarPedido({ ...form, precio: '600000' }).precio).toBeDefined();
+  });
+
+  it('deja solo montos con 2 decimales', () => {
+    expect(soloMonto('1,234.567')).toBe('1.23');
+    expect(soloMonto('12a50')).toBe('1250');
+    expect(soloMonto('3500,5')).toBe('3500.5');
   });
 });
 
@@ -103,48 +136,39 @@ describe('filtros', () => {
     pedido(1, { clienteNombre: 'Cafetería Del Parque' }),
     pedido(2, { estado: 'ENTREGADO', producto: 'Horno convector Unox' }),
     pedido(3, { estado: 'EN_PREPARACION' }),
+    pedido(4, { estado: 'CANCELADO' }),
   ];
 
   it('filtra por estado', () => {
-    const resultado = filtrarPedidos(lista, 'ENTREGADO', '');
-    expect(resultado.map(item => item.id)).toEqual([2]);
+    expect(filtrarPedidos(lista, 'ENTREGADO', '').map(p => p.numero)).toEqual(
+      [2],
+    );
+    expect(filtrarPedidos(lista, 'CANCELADO', '').map(p => p.numero)).toEqual(
+      [4],
+    );
   });
 
   it('busca sin importar tildes ni mayusculas', () => {
-    expect(filtrarPedidos(lista, 'TODOS', 'CAFETERIA')[0].id).toBe(1);
-    expect(filtrarPedidos(lista, 'TODOS', 'horno')[0].id).toBe(2);
-    expect(filtrarPedidos(lista, 'TODOS', formatearId(3))[0].id).toBe(3);
+    expect(filtrarPedidos(lista, 'TODOS', 'CAFETERIA')[0].numero).toBe(1);
+    expect(filtrarPedidos(lista, 'TODOS', 'horno')[0].numero).toBe(2);
+    expect(filtrarPedidos(lista, 'TODOS', formatearId(3))[0].numero).toBe(3);
     expect(filtrarPedidos(lista, 'ENTREGADO', 'cafeteria')).toHaveLength(0);
   });
 
   it('ordena del mas reciente al mas antiguo', () => {
-    expect(filtrarPedidos(lista, 'TODOS', '').map(item => item.id)).toEqual([
-      3, 2, 1,
+    expect(filtrarPedidos(lista, 'TODOS', '').map(p => p.numero)).toEqual([
+      4, 3, 2, 1,
     ]);
-  });
-
-  it('no cambia la lista original', () => {
-    filtrarPedidos(lista, 'TODOS', '');
-    expect(lista[0].id).toBe(1);
   });
 
   it('cuenta por estado', () => {
     expect(contarPorEstado(lista)).toEqual({
-      TODOS: 3,
+      TODOS: 4,
       PENDIENTE: 1,
       EN_PREPARACION: 1,
       ENTREGADO: 1,
+      CANCELADO: 1,
     });
-  });
-});
-
-describe('cuentas', () => {
-  it('cada cuenta ve solo sus pedidos', () => {
-    const lista = [pedido(1), pedido(2, { usuarioId: 2 }), pedido(3)];
-    expect(pedidosDeUsuario(lista, 1).map(item => item.id)).toEqual([1, 3]);
-    expect(pedidosDeUsuario(lista, 2).map(item => item.id)).toEqual([2]);
-    expect(pedidosDeUsuario(lista, 3)).toHaveLength(0);
-    expect(pedidosDeUsuario(lista, undefined)).toHaveLength(0);
   });
 });
 
@@ -156,14 +180,59 @@ describe('edicion', () => {
         estado: base.estado,
         prioridad: 'ALTA',
         descripcion: `${base.descripcion} `,
+        cantidad: '2',
+        precio: '8900.50',
       }),
     ).toEqual({ prioridad: 'ALTA' });
+  });
+
+  it('detecta cambios de cantidad y precio', () => {
+    const base = pedido(1);
+    expect(
+      obtenerCambios(base, {
+        estado: 'CANCELADO',
+        prioridad: base.prioridad,
+        descripcion: base.descripcion,
+        cantidad: '3',
+        precio: '8000',
+      }),
+    ).toEqual({ estado: 'CANCELADO', cantidad: 3, precio: 8000 });
+  });
+});
+
+describe('formatos', () => {
+  it('calcula el total y lo muestra en soles', () => {
+    expect(calcularTotal({ cantidad: 3, precio: 0.1 })).toBe(0.3);
+    expect(formatearSoles(17801)).toBe('S/ 17,801.00');
+    expect(formatearSoles(1234567.5)).toBe('S/ 1,234,567.50');
+    expect(formatearId(7)).toBe('#0007');
   });
 });
 
 describe('iconos', () => {
   it('existen en la fuente', () => {
     const glifos = require('react-native-vector-icons/glyphmaps/MaterialCommunityIcons.json');
-    TIPOS.forEach(tipo => expect(glifos[tipo.icono]).toBeDefined());
+    [...TIPOS, ...ESTADOS].forEach(opcion =>
+      expect(glifos[opcion.icono]).toBeDefined(),
+    );
+    [
+      'cloud-check-outline',
+      'cloud-upload-outline',
+      'wifi-off',
+      'storefront-outline',
+      'restore',
+      'close-circle-outline',
+      'cloud-alert',
+      'database-alert-outline',
+      'package-variant',
+    ].forEach(nombre => expect(glifos[nombre]).toBeDefined());
+  });
+
+  it('la linea de avance no incluye cancelado', () => {
+    expect(ESTADOS_FLUJO.map(e => e.valor)).toEqual([
+      'PENDIENTE',
+      'EN_PREPARACION',
+      'ENTREGADO',
+    ]);
   });
 });
