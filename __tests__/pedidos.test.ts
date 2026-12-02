@@ -228,6 +228,27 @@ describe('iconos', () => {
     ].forEach(nombre => expect(glifos[nombre]).toBeDefined());
   });
 
+  it('los iconos escritos en pantallas y componentes existen', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const glifos = require('react-native-vector-icons/glyphmaps/MaterialCommunityIcons.json');
+    const carpetas = ['screens', 'components', 'context'];
+    const usados: string[] = [];
+    carpetas.forEach(carpeta => {
+      const dir = path.resolve('src', carpeta);
+      fs.readdirSync(dir).forEach((archivo: string) => {
+        const codigo = fs.readFileSync(path.join(dir, archivo), 'utf8');
+        const patron = /(?:icono|name)=(?:\{\s*)?["']([a-z0-9-]+)["']/g;
+        let m;
+        while ((m = patron.exec(codigo))) {
+          usados.push(m[1]);
+        }
+      });
+    });
+    expect(usados.length).toBeGreaterThan(10);
+    expect(usados.filter(nombre => glifos[nombre] === undefined)).toEqual([]);
+  });
+
   it('la linea de avance no incluye cancelado', () => {
     expect(ESTADOS_FLUJO.map(e => e.valor)).toEqual([
       'PENDIENTE',
