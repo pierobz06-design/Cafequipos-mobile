@@ -26,6 +26,10 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Para tomar la foto del producto o del comprobante del pedido</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Para adjuntar la foto del producto o del comprobante del pedido</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 	  <!-- Do not change NSAllowsArbitraryLoads to true, or you will risk app rejection! -->

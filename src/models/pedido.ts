@@ -24,6 +24,8 @@ export interface Pedido {
   fechaRegistro: string;
   fechaActualizacion: string;
   usuarioId: string;
+  comprobanteUrl: string; // foto en Firebase Storage ('' si no tiene)
+  comprobanteLocal: string; // foto en el celular que falta subir ('' si no hay)
   sincronizado: boolean;
 }
 

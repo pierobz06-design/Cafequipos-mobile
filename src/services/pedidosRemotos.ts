@@ -10,7 +10,12 @@ import { pedirRest } from './apiRest';
 const COLECCION = 'pedidos';
 
 // lo que se guarda en Firestore (sin datos que solo sirven en el celular)
-const aDocumento = ({ sincronizado: _s, id: _id, ...datos }: Pedido) => ({
+const aDocumento = ({
+  sincronizado: _s,
+  id: _id,
+  comprobanteLocal: _c,
+  ...datos
+}: Pedido) => ({
   fields: aCamposRest(datos),
 });
 
@@ -31,6 +36,8 @@ const desdeDocumento = (id: string, campos?: CamposRest): Pedido => {
     estado: datos.estado as Pedido['estado'],
     fechaRegistro: String(datos.fechaRegistro),
     fechaActualizacion: String(datos.fechaActualizacion ?? datos.fechaRegistro),
+    comprobanteUrl: String(datos.comprobanteUrl ?? ''),
+    comprobanteLocal: '',
     sincronizado: true,
   };
 };

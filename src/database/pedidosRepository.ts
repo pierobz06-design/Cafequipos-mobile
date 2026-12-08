@@ -18,6 +18,8 @@ const aPedido = (fila: Fila): Pedido => ({
   estado: fila.estado as Pedido['estado'],
   fechaRegistro: String(fila.fecha_registro),
   fechaActualizacion: String(fila.fecha_actualizacion),
+  comprobanteUrl: String(fila.comprobante_url ?? ''),
+  comprobanteLocal: String(fila.comprobante_local ?? ''),
   sincronizado: Number(fila.sincronizado) === 1,
 });
 
@@ -30,7 +32,7 @@ export interface PedidoPendiente {
 
 const COLUMNAS = `id, numero, usuario_id, cliente_nombre, telefono, producto, tipo,
   prioridad, descripcion, cantidad, precio, estado, fecha_registro,
-  fecha_actualizacion`;
+  fecha_actualizacion, comprobante_url`;
 
 const valores = (p: Pedido) => [
   p.id,
@@ -47,7 +49,11 @@ const valores = (p: Pedido) => [
   p.estado,
   p.fechaRegistro,
   p.fechaActualizacion,
+  p.comprobanteUrl,
 ];
+
+// un ? por cada columna de COLUMNAS
+const MARCAS = Array(15).fill('?').join(', ');
 
 export const listarPedidos = async (usuarioId: string): Promise<Pedido[]> => {
   const db = await obtenerDb();
@@ -72,7 +78,7 @@ export const insertarPedido = async (pedido: Pedido): Promise<void> => {
   const db = await obtenerDb();
   await db.execute(
     `INSERT INTO pedidos (${COLUMNAS}, sincronizado, en_nube, eliminado)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0)`,
+     VALUES (${MARCAS}, 0, 0, 0)`,
     valores(pedido),
   );
 };
@@ -103,6 +109,35 @@ export const actualizarPedido = async (
       new Date().toISOString(),
       id,
     ],
+  );
+};
+
+// la foto queda en el celular y se sube a Storage en la sincronizacion
+export const adjuntarComprobante = async (
+  id: string,
+  rutaLocal: string,
+): Promise<void> => {
+  const db = await obtenerDb();
+  await db.execute(
+    `UPDATE pedidos SET comprobante_local = ?, fecha_actualizacion = ?,
+     sincronizado = 0 WHERE id = ?`,
+    [rutaLocal, new Date().toISOString(), id],
+  );
+};
+
+// ya subida: se guarda la URL y se limpia la ruta local
+// (si mientras tanto eligieron otra foto, esa se respeta)
+export const guardarComprobanteSubido = async (
+  id: string,
+  rutaLocal: string,
+  url: string,
+): Promise<void> => {
+  const db = await obtenerDb();
+  await db.execute(
+    `UPDATE pedidos SET comprobante_url = ?,
+     comprobante_local = CASE WHEN comprobante_local = ? THEN '' ELSE comprobante_local END
+     WHERE id = ?`,
+    [url, rutaLocal, id],
   );
 };
 
@@ -166,7 +201,7 @@ export const combinarRemotos = async (
     for (const pedido of remotos) {
       await tx.execute(
         `INSERT INTO pedidos (${COLUMNAS}, sincronizado, en_nube, eliminado)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, 0)
+         VALUES (${MARCAS}, 1, 1, 0)
          ON CONFLICT(id) DO UPDATE SET
            numero = excluded.numero,
            cliente_nombre = excluded.cliente_nombre,
@@ -180,6 +215,7 @@ export const combinarRemotos = async (
            estado = excluded.estado,
            fecha_registro = excluded.fecha_registro,
            fecha_actualizacion = excluded.fecha_actualizacion,
+           comprobante_url = excluded.comprobante_url,
            en_nube = 1
          WHERE pedidos.sincronizado = 1`,
         valores(pedido),

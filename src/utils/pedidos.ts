@@ -47,6 +47,8 @@ export const construirPedido = (
   fechaRegistro: ahora,
   fechaActualizacion: ahora,
   usuarioId,
+  comprobanteUrl: '',
+  comprobanteLocal: '',
   sincronizado: false,
 });
 

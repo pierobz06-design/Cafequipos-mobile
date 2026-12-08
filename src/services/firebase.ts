@@ -23,6 +23,11 @@ import {
   initializeFirestore,
   setLogLevel,
 } from 'firebase/firestore';
+import {
+  connectStorageEmulator,
+  FirebaseStorage,
+  getStorage,
+} from 'firebase/storage';
 
 export const PROJECT_ID = FIREBASE_PROJECT_ID;
 export const EMULADOR_HOST = FIREBASE_EMULADOR_HOST || '';
@@ -52,6 +57,9 @@ export const db: Firestore = yaIniciado
   ? getFirestore(app)
   : initializeFirestore(app, { experimentalForceLongPolling: true });
 
+// fotos de los comprobantes
+export const storage: FirebaseStorage = getStorage(app);
+
 // sin internet Firestore avisa de cada reconexion; solo se muestran errores
 setLogLevel('error');
 
@@ -60,6 +68,7 @@ if (EMULADOR_HOST && !yaIniciado) {
     disableWarnings: true,
   });
   connectFirestoreEmulator(db, EMULADOR_HOST, 8080);
+  connectStorageEmulator(storage, EMULADOR_HOST, 9199);
 }
 
 // URL base de la API REST de Firestore

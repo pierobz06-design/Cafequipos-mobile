@@ -83,6 +83,8 @@ describe('construir pedido', () => {
     expect(nuevo.estado).toBe('PENDIENTE');
     expect(nuevo.usuarioId).toBe('uid-1');
     expect(nuevo.sincronizado).toBe(false);
+    expect(nuevo.comprobanteUrl).toBe('');
+    expect(nuevo.comprobanteLocal).toBe('');
     expect(nuevo.fechaActualizacion).toBe(nuevo.fechaRegistro);
   });
 

@@ -1,9 +1,12 @@
 import {
   borrarDefinitivo,
   combinarRemotos,
+  guardarComprobanteSubido,
   listarPendientes,
   marcarSincronizado,
 } from '../database/pedidosRepository';
+import { Pedido } from '../models/pedido';
+import { borrarComprobante, subirComprobante } from './comprobantesService';
 import {
   borrarPedidoRemoto,
   descargarPedidos,
@@ -15,6 +18,16 @@ export interface ResultadoSincronizacion {
   fallidos: number;
   descargado: boolean;
 }
+
+// si tiene foto nueva primero va a Storage, y el pedido se sube con su URL
+const conComprobanteSubido = async (pedido: Pedido): Promise<Pedido> => {
+  if (!pedido.comprobanteLocal) {
+    return pedido;
+  }
+  const url = await subirComprobante(pedido);
+  await guardarComprobanteSubido(pedido.id, pedido.comprobanteLocal, url);
+  return { ...pedido, comprobanteUrl: url, comprobanteLocal: '' };
+};
 
 // 1. sube lo pendiente de SQLite  2. trae lo de Firestore sin pisar lo pendiente
 const ejecutar = async (
@@ -28,12 +41,16 @@ const ejecutar = async (
     try {
       if (eliminado) {
         if (enNube) {
+          if (pedido.comprobanteUrl) {
+            await borrarComprobante(pedido);
+          }
           await borrarPedidoRemoto(pedido.id);
         }
         await borrarDefinitivo(pedido.id);
       } else {
-        await subirPedido(pedido);
-        await marcarSincronizado(pedido);
+        const listo = await conComprobanteSubido(pedido);
+        await subirPedido(listo);
+        await marcarSincronizado(listo);
       }
       subidos++;
     } catch (error) {

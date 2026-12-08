@@ -11,6 +11,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { Boton } from '../components/Boton';
 import { Campo } from '../components/Campo';
 import { Chip } from '../components/Chip';
+import { Comprobante } from '../components/Comprobante';
 import { IconoTipo } from '../components/IconoTipo';
 import { LineaEstado } from '../components/LineaEstado';
 import { PantallaFormulario } from '../components/PantallaFormulario';
@@ -208,6 +209,8 @@ const DetalleContenido = ({ pedido, onSalir }: ContenidoProps) => {
           </Text>
         </View>
       </View>
+
+      <Comprobante pedido={pedido} />
 
       {/* editar pedido */}
       <View style={styles.card}>

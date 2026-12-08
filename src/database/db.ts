@@ -34,6 +34,11 @@ const MIGRACIONES: string[][] = [
       fecha_registro TEXT NOT NULL
     )`,
   ],
+  // version 2: foto del comprobante
+  [
+    "ALTER TABLE pedidos ADD COLUMN comprobante_url TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE pedidos ADD COLUMN comprobante_local TEXT NOT NULL DEFAULT ''",
+  ],
 ];
 
 let conexion: DB | null = null;

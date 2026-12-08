@@ -24,6 +24,7 @@ interface PedidosContextValue extends PedidosState {
   agregarPedido: (datos: NuevoPedido) => Promise<Pedido>;
   actualizarPedido: (id: string, cambios: CambiosPedido) => Promise<void>;
   eliminarPedido: (id: string) => Promise<void>;
+  adjuntarComprobante: (id: string, rutaLocal: string) => Promise<void>;
   refrescar: () => Promise<ResultadoSincronizacion | null>;
   recargar: () => Promise<void>;
 }
@@ -129,6 +130,15 @@ export const PedidosProvider = ({ children }: { children: ReactNode }) => {
     [recargar, sincronizar],
   );
 
+  const adjuntarComprobante = useCallback(
+    async (id: string, rutaLocal: string) => {
+      await repositorio.adjuntarComprobante(id, rutaLocal);
+      await recargar();
+      sincronizar();
+    },
+    [recargar, sincronizar],
+  );
+
   const refrescar = useCallback(async () => {
     dispatch({ type: 'REFRESCO_INICIO' });
     try {
@@ -149,6 +159,7 @@ export const PedidosProvider = ({ children }: { children: ReactNode }) => {
       agregarPedido,
       actualizarPedido,
       eliminarPedido,
+      adjuntarComprobante,
       refrescar,
       recargar,
     }),
@@ -158,6 +169,7 @@ export const PedidosProvider = ({ children }: { children: ReactNode }) => {
       agregarPedido,
       actualizarPedido,
       eliminarPedido,
+      adjuntarComprobante,
       refrescar,
       recargar,
     ],
