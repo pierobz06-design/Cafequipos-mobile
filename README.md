@@ -32,7 +32,9 @@ Estados: `PENDIENTE` → `EN_PREPARACION` → `ENTREGADO`, o `CANCELADO`.
 npm install
 ```
 
-Credenciales de Firebase: copiar `.env.example` a `.env` y llenar los datos de la app web (Consola de Firebase → Configuración del proyecto → Tus apps).
+Credenciales de Firebase: el `.env` no está en el repo. Viene en el zip de la entrega; basta con copiarlo a la raíz del proyecto y la app ya apunta a nuestro Firebase, no hay que crear nada más.
+
+Para usar otro proyecto de Firebase, copiar `.env.example` a `.env` y llenar los datos de la app web (Consola de Firebase → Configuración del proyecto → Tus apps).
 
 ```
 FIREBASE_API_KEY=
@@ -95,6 +97,8 @@ cd android
 ```
 
 Queda en `android/app/build/outputs/apk/release/app-release.apk`.
+
+El APK ya generado (`Cafequipos-Mobile-1.0.apk`) va en el zip de la entrega, listo para instalarlo en el celular o arrastrarlo al emulador (hay que permitir apps de origen desconocido).
 
 Para crear una llave propia:
 
@@ -162,10 +166,7 @@ storage.rules     reglas de Storage
 __tests__/        pruebas
 ```
 
-## Pendiente
-
-- Probar en iOS (necesita una Mac), solo se probó en Android.
-
 ## Integrantes
 
 - Baldeón Zelada, Piero
+- Calle Lopez, Italo
