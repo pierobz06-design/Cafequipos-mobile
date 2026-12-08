@@ -15,8 +15,8 @@ Estados: `PENDIENTE` → `EN_PREPARACION` → `ENTREGADO`, o `CANCELADO`.
 - **Firebase Authentication**: registro, login y cierre de sesión. La sesión queda guardada.
 - **SQLite** (`op-sqlite`): la app lee y guarda los pedidos aquí, por eso funciona offline.
 - **Firestore**: copia en la nube de los pedidos y perfiles. Cada vendedor solo ve los suyos (`firestore.rules`).
-- **API REST**: el catálogo se trae con `GET` a la API REST de Firestore (colección `productos`).
-- **Sincronización**: al volver el internet se suben los pedidos pendientes y se bajan los cambios. El id del pedido se genera en el celular y es el mismo id del documento en Firestore, así no se duplica.
+- **API REST**: todo va por la API REST de Firestore con el token del usuario. Catálogo: `GET /productos`. Pedidos: `PATCH /pedidos/{id}` para subir, `DELETE /pedidos/{id}` para borrar y `POST :runQuery` para bajar los del vendedor.
+- **Sincronización**: al volver el internet se suben los pedidos pendientes y se bajan los cambios. El id del pedido se genera en el celular y es el mismo id del documento en Firestore; el `PATCH` crea o reemplaza ese documento, así no se duplica.
 
 ## Requisitos
 
@@ -156,8 +156,8 @@ __tests__/        pruebas
 
 ## Pendiente
 
-- Fotos de comprobantes con Firebase Storage (necesita el plan Blaze).
-- Probar en iOS, solo se probó en Android.
+- Fotos de comprobantes con Firebase Storage: no se hizo porque Storage pide pasar al plan Blaze, que es de pago.
+- Probar en iOS (necesita una Mac), solo se probó en Android.
 
 ## Integrantes
 

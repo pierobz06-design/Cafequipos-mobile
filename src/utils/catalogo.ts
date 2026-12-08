@@ -1,14 +1,8 @@
 import { TipoEquipo } from '../models/pedido';
 import { Producto } from '../models/producto';
+import { ValorRest } from './firestoreRest';
 
 const TIPOS_VALIDOS: TipoEquipo[] = ['CAFETERA', 'MOLINO', 'LICUADORA', 'HORNO'];
-
-// asi llegan los valores en la API REST de Firestore
-type ValorRest = {
-  stringValue?: string;
-  integerValue?: string;
-  doubleValue?: number;
-};
 
 interface DocumentoRest {
   name?: string;
