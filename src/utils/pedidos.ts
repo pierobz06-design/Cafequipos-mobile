@@ -127,10 +127,10 @@ export const calcularTotal = (pedido: Pick<Pedido, 'cantidad' | 'precio'>) =>
 export const formatearId = (numero: number): string =>
   `#${String(numero).padStart(4, '0')}`;
 
-// S/ 12,450.00
-export const formatearSoles = (monto: number): string => {
+// US$ 1,350.00 (la tienda vende en dolares)
+export const formatearPrecio = (monto: number): string => {
   const [entero, decimales] = monto.toFixed(2).split('.');
-  return `S/ ${entero.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}.${decimales}`;
+  return `US$ ${entero.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}.${decimales}`;
 };
 
 const dos = (valor: number) => String(valor).padStart(2, '0');

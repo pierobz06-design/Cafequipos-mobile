@@ -17,7 +17,7 @@ const USUARIO = /^[a-z0-9._]{4,20}$/;
 const CORREO = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/;
 const MENSAJE_TELEFONO = 'Debe tener 9 dígitos y empezar con 9';
 const CANTIDAD_MAX = 99;
-const PRECIO_MAX = 500000;
+const PRECIO_MAX = 100000;
 
 // dejar solo numeros
 export const soloDigitos = (texto: string): string => texto.replace(/\D/g, '');

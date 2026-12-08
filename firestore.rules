@@ -16,7 +16,7 @@ service cloud.firestore {
       return p.usuarioId == request.auth.uid
         && p.estado in ['PENDIENTE', 'EN_PREPARACION', 'ENTREGADO', 'CANCELADO']
         && p.prioridad in ['BAJA', 'MEDIA', 'ALTA']
-        && p.tipo in ['CAFETERA', 'MOLINO', 'LICUADORA', 'HORNO']
+        && p.tipo in ['CAFETERA', 'MOLINO', 'LICUADORA', 'DISPENSADOR', 'HORNO', 'MEDICION']
         && p.cantidad is int && p.cantidad > 0
         && p.precio is number && p.precio > 0
         && p.clienteNombre is string && p.clienteNombre.size() > 0

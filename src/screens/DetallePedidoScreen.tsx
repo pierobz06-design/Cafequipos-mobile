@@ -25,7 +25,7 @@ import {
   calcularTotal,
   formatearFecha,
   formatearId,
-  formatearSoles,
+  formatearPrecio,
   obtenerCambios,
 } from '../utils/pedidos';
 import { colores, espacios, letras, radios, sombra } from '../utils/theme';
@@ -168,10 +168,10 @@ const DetalleContenido = ({ pedido, onSalir }: ContenidoProps) => {
         </View>
         <View style={styles.importe}>
           <Text style={styles.textoImporte}>
-            {`${pedido.cantidad} × ${formatearSoles(pedido.precio)}`}
+            {`${pedido.cantidad} × ${formatearPrecio(pedido.precio)}`}
           </Text>
           <Text style={styles.total}>
-            {formatearSoles(calcularTotal(pedido))}
+            {formatearPrecio(calcularTotal(pedido))}
           </Text>
         </View>
         <View style={styles.dato}>
@@ -262,7 +262,7 @@ const DetalleContenido = ({ pedido, onSalir }: ContenidoProps) => {
           </View>
           <View style={styles.columna}>
             <Campo
-              etiqueta="Precio unitario (S/)"
+              etiqueta="Precio unitario (US$)"
               value={edicion.precio}
               onChangeText={texto => cambiar({ precio: soloMonto(texto) })}
               error={errores.precio}

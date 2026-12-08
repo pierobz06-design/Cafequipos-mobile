@@ -1,98 +1,38 @@
 [
   {
-    "id": "la-marzocco-linea-mini",
-    "nombre": "Cafetera espresso La Marzocco Linea Mini",
-    "marca": "La Marzocco",
+    "id": "kalerm-e30c-pro",
+    "nombre": "Máquina de café automática Kalerm E30C PRO",
+    "marca": "Kalerm",
     "tipo": "CAFETERA",
-    "precio": 24900,
-    "descripcion": "Un grupo, caldera dual. Para barras chicas con buen volumen."
+    "precio": 1350,
+    "descripcion": "Automática con pantalla táctil, prepara el café a un solo toque.",
+    "imagen": "kalerm-e30c-pro.jpg"
   },
   {
-    "id": "simonelli-appia-life-2g",
-    "nombre": "Cafetera espresso Nuova Simonelli Appia Life 2 grupos",
-    "marca": "Nuova Simonelli",
+    "id": "gaggia-la-vetro-2g",
+    "nombre": "Máquina de café espresso Gaggia LA VETRO 2G",
+    "marca": "Gaggia",
     "tipo": "CAFETERA",
-    "precio": 28500,
-    "descripcion": "Dos grupos, ideal para cafeterías con alta rotación."
+    "precio": 5028,
+    "descripcion": "Espresso profesional de dos grupos para barras con alta rotación.",
+    "imagen": "gaggia-la-vetro-2g.jpg"
   },
   {
-    "id": "jura-giga-x8",
-    "nombre": "Cafetera automática Jura GIGA X8",
-    "marca": "Jura",
-    "tipo": "CAFETERA",
-    "precio": 19800,
-    "descripcion": "Superautomática con molino integrado y espumador de leche."
-  },
-  {
-    "id": "rocket-appartamento",
-    "nombre": "Cafetera espresso Rocket Appartamento",
-    "marca": "Rocket Espresso",
-    "tipo": "CAFETERA",
-    "precio": 7450,
-    "descripcion": "Compacta, buena opción para negocios que recién empiezan."
-  },
-  {
-    "id": "mahlkonig-e65s",
-    "nombre": "Molino Mahlkönig E65S",
-    "marca": "Mahlkönig",
-    "tipo": "MOLINO",
-    "precio": 12900,
-    "descripcion": "Molino on-demand para espresso, fresas de 65 mm."
-  },
-  {
-    "id": "eureka-mignon-specialita",
-    "nombre": "Molino Eureka Mignon Specialita",
-    "marca": "Eureka",
-    "tipo": "MOLINO",
-    "precio": 2650,
-    "descripcion": "Silencioso, para espresso y métodos filtrados."
-  },
-  {
-    "id": "fiorenzato-f64-evo",
-    "nombre": "Molino Fiorenzato F64 EVO",
-    "marca": "Fiorenzato",
-    "tipo": "MOLINO",
-    "precio": 6800,
-    "descripcion": "Pantalla táctil y dosis programables."
-  },
-  {
-    "id": "vitamix-quiet-one",
-    "nombre": "Licuadora Vitamix The Quiet One",
-    "marca": "Vitamix",
+    "id": "wooil-himix-3300",
+    "nombre": "Licuadora encapsulada Wooil HIMIX 3300",
+    "marca": "Wooil",
     "tipo": "LICUADORA",
-    "precio": 6200,
-    "descripcion": "Con cubierta de sonido, para frappés y smoothies en barra."
+    "precio": 780,
+    "descripcion": "Licuadora comercial con cubierta para bajar el ruido en la barra.",
+    "imagen": "wooil-himix-3300.jpg"
   },
   {
-    "id": "blendtec-stealth-885",
-    "nombre": "Licuadora Blendtec Stealth 885",
-    "marca": "Blendtec",
-    "tipo": "LICUADORA",
-    "precio": 5900,
-    "descripcion": "Programas automáticos y panel táctil."
-  },
-  {
-    "id": "waring-mx1000xtx",
-    "nombre": "Licuadora Waring MX1000XTX",
-    "marca": "Waring",
-    "tipo": "LICUADORA",
-    "precio": 2300,
-    "descripcion": "Jarra de 2 litros, motor de 3.5 HP."
-  },
-  {
-    "id": "unox-xft133",
-    "nombre": "Horno convector Unox XFT133",
-    "marca": "Unox",
-    "tipo": "HORNO",
-    "precio": 6950,
-    "descripcion": "Tres bandejas, para postres y bocaditos de vitrina."
-  },
-  {
-    "id": "rational-icombi-pro-6",
-    "nombre": "Horno combinado Rational iCombi Pro 6-1/1",
-    "marca": "Rational",
-    "tipo": "HORNO",
-    "precio": 68000,
-    "descripcion": "Vapor y convección, seis bandejas GN 1/1."
+    "id": "iceswan-ani-80c",
+    "nombre": "Dispensador de hielo y agua IceSwan ANI-80C",
+    "marca": "IceSwan",
+    "tipo": "DISPENSADOR",
+    "precio": 3600,
+    "descripcion": "Entrega hielo y agua desde el mismo equipo.",
+    "imagen": "iceswan-ani-80c.jpg"
   }
 ]

@@ -73,7 +73,7 @@ export const PRIORIDADES: OpcionVisual<Prioridad>[] = [
 export const TIPOS: OpcionVisual<TipoEquipo>[] = [
   {
     valor: 'CAFETERA',
-    etiqueta: 'Cafetera',
+    etiqueta: 'Máquina de café',
     icono: 'coffee-maker',
     color: colores.primario,
     fondo: colores.superficieSuave,
@@ -93,9 +93,23 @@ export const TIPOS: OpcionVisual<TipoEquipo>[] = [
     fondo: colores.superficieSuave,
   },
   {
+    valor: 'DISPENSADOR',
+    etiqueta: 'Dispensador',
+    icono: 'cup-water',
+    color: colores.primario,
+    fondo: colores.superficieSuave,
+  },
+  {
     valor: 'HORNO',
-    etiqueta: 'Horno',
+    etiqueta: 'Horno y cocción',
     icono: 'toaster-oven',
+    color: colores.primario,
+    fondo: colores.superficieSuave,
+  },
+  {
+    valor: 'MEDICION',
+    etiqueta: 'Medición',
+    icono: 'scale-balance',
     color: colores.primario,
     fondo: colores.superficieSuave,
   },

@@ -4,22 +4,23 @@ import { parsearProductos } from '../src/utils/catalogo';
 const respuesta = {
   documents: [
     {
-      name: 'projects/x/databases/(default)/documents/productos/molino-e65s',
+      name: 'projects/x/databases/(default)/documents/productos/himix-3300',
       fields: {
-        nombre: { stringValue: 'Molino Mahlkönig E65S' },
-        marca: { stringValue: 'Mahlkönig' },
-        tipo: { stringValue: 'MOLINO' },
-        precio: { integerValue: '8900' },
-        descripcion: { stringValue: 'Molino on-demand para espresso.' },
+        nombre: { stringValue: 'Licuadora encapsulada Wooil HIMIX 3300' },
+        marca: { stringValue: 'Wooil' },
+        tipo: { stringValue: 'LICUADORA' },
+        precio: { integerValue: '780' },
+        descripcion: { stringValue: 'Licuadora comercial con cubierta.' },
+        imagen: { stringValue: 'https://firebasestorage.googleapis.com/x.jpg' },
       },
     },
     {
-      name: 'projects/x/databases/(default)/documents/productos/linea-mini',
+      name: 'projects/x/databases/(default)/documents/productos/la-vetro-2g',
       fields: {
-        nombre: { stringValue: 'Cafetera espresso La Marzocco Linea Mini' },
-        marca: { stringValue: 'La Marzocco' },
+        nombre: { stringValue: 'Máquina de café espresso Gaggia LA VETRO 2G' },
+        marca: { stringValue: 'Gaggia' },
         tipo: { stringValue: 'CAFETERA' },
-        precio: { doubleValue: 24500.9 },
+        precio: { doubleValue: 5028.5 },
       },
     },
     {
@@ -45,15 +46,17 @@ const respuesta = {
 describe('catalogo REST', () => {
   it('convierte los documentos y descarta los invalidos', () => {
     const productos = parsearProductos(respuesta);
-    expect(productos.map(p => p.id)).toEqual(['linea-mini', 'molino-e65s']);
-    expect(productos[0].precio).toBe(24500.9);
-    expect(productos[1]).toEqual({
-      id: 'molino-e65s',
-      nombre: 'Molino Mahlkönig E65S',
-      marca: 'Mahlkönig',
-      tipo: 'MOLINO',
-      precio: 8900,
-      descripcion: 'Molino on-demand para espresso.',
+    expect(productos.map(p => p.id)).toEqual(['himix-3300', 'la-vetro-2g']);
+    expect(productos[1].precio).toBe(5028.5);
+    expect(productos[1].imagen).toBe('');
+    expect(productos[0]).toEqual({
+      id: 'himix-3300',
+      nombre: 'Licuadora encapsulada Wooil HIMIX 3300',
+      marca: 'Wooil',
+      tipo: 'LICUADORA',
+      precio: 780,
+      descripcion: 'Licuadora comercial con cubierta.',
+      imagen: 'https://firebasestorage.googleapis.com/x.jpg',
     });
   });
 

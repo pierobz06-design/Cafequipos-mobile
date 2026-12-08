@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import {
   Animated,
+  Image,
   Pressable,
   StatusBar,
   StyleSheet,
@@ -8,10 +9,11 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { Boton } from '../components/Boton';
 import { ScreenProps } from '../navigation/types';
-import { colores, espacios, letras, radios } from '../utils/theme';
+import { colores, espacios, letras } from '../utils/theme';
+
+const LOGO = require('../assets/logo.png');
 
 export const BienvenidaScreen = ({ navigation }: ScreenProps<'Bienvenida'>) => {
   const aparicion = useRef(new Animated.Value(0)).current;
@@ -29,13 +31,15 @@ export const BienvenidaScreen = ({ navigation }: ScreenProps<'Bienvenida'>) => {
     <SafeAreaView style={styles.pantalla}>
       <StatusBar barStyle="light-content" />
       <Animated.View style={[styles.centro, { opacity: aparicion }]}>
-        <View style={styles.logo}>
-          <Icon name="coffee" size={56} color={colores.primario} />
-        </View>
-        <Text style={styles.titulo}>Cafequipos</Text>
+        <Image
+          source={LOGO}
+          style={styles.logo}
+          accessibilityLabel="Logo de Cafequipos"
+        />
+        <Text style={styles.titulo}>Pedidos Cafequipos</Text>
         <Text style={styles.subtitulo}>
-          Organiza los pedidos de equipos para cafetería y revisa su avance en
-          un solo lugar.
+          Registra los pedidos de máquinas de café, licuadoras y equipos de
+          barra, aunque estés sin señal.
         </Text>
       </Animated.View>
       <View style={styles.acciones}>
@@ -60,7 +64,7 @@ const styles = StyleSheet.create({
   pantalla: {
     flex: 1,
     padding: espacios.xl,
-    backgroundColor: colores.primarioOscuro,
+    backgroundColor: colores.secundario,
   },
   centro: {
     flex: 1,
@@ -69,12 +73,8 @@ const styles = StyleSheet.create({
     gap: espacios.md,
   },
   logo: {
-    width: 104,
-    height: 104,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radios.total,
-    backgroundColor: colores.acento,
+    width: 180,
+    height: 180,
   },
   titulo: {
     fontSize: letras.grande,
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
   },
   subtitulo: {
     fontSize: letras.media,
-    color: colores.superficieSuave,
+    color: colores.textoClaro,
     textAlign: 'center',
   },
   acciones: {

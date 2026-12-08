@@ -4,7 +4,7 @@ App en React Native + TypeScript para registrar los pedidos de Cafequipos y segu
 
 ## Core de negocio
 
-Cafequipos vende cafeteras, molinos, licuadoras y hornos a cafeterías. Los pedidos llegaban por WhatsApp y llamadas, se perdía información y no se sabía en qué estado iba cada uno. Con la app cada vendedor registra sus pedidos desde el celular, aunque esté sin señal en la visita.
+Cafequipos (Lima y Cusco) vende máquinas de café, molinos, licuadoras comerciales, dispensadores de bebidas y hielo, hornos e instrumentos de medición a cafeterías, juguerías y negocios HORECA. Los precios de la tienda están en dólares. Los pedidos llegaban por WhatsApp y hojas de cálculo, se perdía información y no se sabía en qué estado iba cada uno. Con la app cada vendedor registra sus pedidos desde el celular, aunque esté sin señal en la visita.
 
 Pedido: `id`, `numero`, `clienteNombre`, `telefono`, `producto`, `tipo`, `cantidad`, `precio`, `prioridad`, `descripcion`, `estado`, `fechaRegistro`, `usuarioId`, `comprobanteUrl`.
 
@@ -16,7 +16,7 @@ Estados: `PENDIENTE` → `EN_PREPARACION` → `ENTREGADO`, o `CANCELADO`.
 - **SQLite** (`op-sqlite`): la app lee y guarda los pedidos aquí, por eso funciona offline.
 - **Firestore**: copia en la nube de los pedidos y perfiles. Cada vendedor solo ve los suyos (`firestore.rules`).
 - **API REST**: todo va por la API REST de Firestore con el token del usuario. Catálogo: `GET /productos`. Pedidos: `PATCH /pedidos/{id}` para subir, `DELETE /pedidos/{id}` para borrar y `POST :runQuery` para bajar los del vendedor.
-- **Firebase Storage**: foto del producto o del comprobante de cada pedido, en `comprobantes/{uid}/{idPedido}.jpg` (`storage.rules`).
+- **Firebase Storage**: fotos del catálogo en `productos/` y foto del producto entregado o del comprobante de cada pedido en `comprobantes/{uid}/{idPedido}.jpg` (`storage.rules`).
 - **Sincronización**: al volver el internet se suben los pedidos pendientes y se bajan los cambios. El id del pedido se genera en el celular y es el mismo id del documento en Firestore; el `PATCH` crea o reemplaza ese documento, así no se duplica.
 
 ## Requisitos
@@ -156,7 +156,7 @@ src/
 ├── services/     Firebase, API REST y sincronización
 ├── types/        tipos de las variables de entorno
 └── utils/        validaciones, constantes, formatos y tema
-scripts/          carga del catálogo en Firestore
+scripts/          carga del catálogo (Firestore) y sus fotos (Storage)
 firestore.rules   reglas de Firestore
 storage.rules     reglas de Storage
 __tests__/        pruebas

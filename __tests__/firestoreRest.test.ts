@@ -23,7 +23,7 @@ describe('formato REST de Firestore', () => {
 
   it('ida y vuelta deja los mismos datos', () => {
     const datos = {
-      producto: 'Molino Mahlkönig E65S',
+      producto: 'Licuadora encapsulada Wooil HIMIX 3300',
       cantidad: 1,
       precio: 8900,
       estado: 'PENDIENTE',

@@ -8,4 +8,5 @@ export interface Producto {
   tipo: TipoEquipo;
   precio: number;
   descripcion: string;
+  imagen: string; // URL de la foto en Firebase Storage ('' si no tiene)
 }

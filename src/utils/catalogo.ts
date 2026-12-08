@@ -2,7 +2,14 @@ import { TipoEquipo } from '../models/pedido';
 import { Producto } from '../models/producto';
 import { ValorRest } from './firestoreRest';
 
-const TIPOS_VALIDOS: TipoEquipo[] = ['CAFETERA', 'MOLINO', 'LICUADORA', 'HORNO'];
+const TIPOS_VALIDOS: TipoEquipo[] = [
+  'CAFETERA',
+  'MOLINO',
+  'LICUADORA',
+  'DISPENSADOR',
+  'HORNO',
+  'MEDICION',
+];
 
 interface DocumentoRest {
   name?: string;
@@ -37,6 +44,7 @@ export const parsearProductos = (respuesta: unknown): Producto[] => {
         tipo: texto(campos.tipo) as TipoEquipo,
         precio: numero(campos.precio),
         descripcion: texto(campos.descripcion),
+        imagen: texto(campos.imagen),
       };
     })
     .filter(

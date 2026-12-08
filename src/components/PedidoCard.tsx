@@ -7,7 +7,7 @@ import {
   calcularTotal,
   formatearFecha,
   formatearId,
-  formatearSoles,
+  formatearPrecio,
 } from '../utils/pedidos';
 import { colores, espacios, letras, radios, sombra } from '../utils/theme';
 import { Chip } from './Chip';
@@ -41,7 +41,7 @@ export const PedidoCard = memo(({ pedido, onPress }: Props) => (
     <View style={styles.chips}>
       <Chip opcion={buscarOpcion(ESTADOS, pedido.estado)} />
       <Chip opcion={buscarOpcion(PRIORIDADES, pedido.prioridad)} />
-      <Text style={styles.total}>{formatearSoles(calcularTotal(pedido))}</Text>
+      <Text style={styles.total}>{formatearPrecio(calcularTotal(pedido))}</Text>
     </View>
 
     <View style={styles.pie}>

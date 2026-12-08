@@ -12,7 +12,7 @@ import { ErroresPedido, FormularioPedido } from '../models/pedido';
 import { Producto } from '../models/producto';
 import { ScreenProps } from '../navigation/types';
 import { buscarOpcion, PRIORIDADES, TIPOS } from '../utils/constants';
-import { calcularTotal, datosDelFormulario, formatearSoles } from '../utils/pedidos';
+import { calcularTotal, datosDelFormulario, formatearPrecio } from '../utils/pedidos';
 import { colores, espacios, letras, radios } from '../utils/theme';
 import {
   DESCRIPCION_MAX,
@@ -136,7 +136,7 @@ export const CrearPedidoScreen = ({ navigation }: ScreenProps<'Crear'>) => {
 
       {/* sugerencias del catalogo (API REST) */}
       <Text style={styles.tituloSugerencias}>
-        {`${buscarOpcion(TIPOS, form.tipo).etiqueta}s del catálogo`}
+        {`Catálogo · ${buscarOpcion(TIPOS, form.tipo).etiqueta}`}
       </Text>
       {catalogo.cargando ? (
         <ActivityIndicator color={colores.primario} style={styles.carga} />
@@ -146,7 +146,10 @@ export const CrearPedidoScreen = ({ navigation }: ScreenProps<'Crear'>) => {
           precio.
         </Text>
       ) : sugerencias.length === 0 ? (
-        <Text style={styles.aviso}>No hay productos de este tipo.</Text>
+        <Text style={styles.aviso}>
+          No hay productos de este tipo en el catálogo. Escribe el producto y
+          su precio.
+        </Text>
       ) : (
         <View style={styles.sugerencias}>
           {sugerencias.map(producto => {
@@ -162,7 +165,7 @@ export const CrearPedidoScreen = ({ navigation }: ScreenProps<'Crear'>) => {
                     styles.textoSugerencia,
                     activo && styles.textoSugerenciaActiva,
                   ]}>
-                  {`${producto.nombre} · ${formatearSoles(producto.precio)}`}
+                  {`${producto.nombre} · ${formatearPrecio(producto.precio)}`}
                 </Text>
               </PressableAnimado>
             );
@@ -183,7 +186,7 @@ export const CrearPedidoScreen = ({ navigation }: ScreenProps<'Crear'>) => {
         </View>
         <View style={styles.columna}>
           <Campo
-            etiqueta="Precio unitario (S/)"
+            etiqueta="Precio unitario (US$)"
             placeholder="0.00"
             value={form.precio}
             onChangeText={texto => cambiar('precio', soloMonto(texto))}
@@ -194,7 +197,7 @@ export const CrearPedidoScreen = ({ navigation }: ScreenProps<'Crear'>) => {
         </View>
       </View>
       {total > 0 && (
-        <Text style={styles.total}>{`Total: ${formatearSoles(total)}`}</Text>
+        <Text style={styles.total}>{`Total: ${formatearPrecio(total)}`}</Text>
       )}
 
       <SelectorOpciones

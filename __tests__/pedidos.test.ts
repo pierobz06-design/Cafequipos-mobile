@@ -8,7 +8,7 @@ import {
   datosDelFormulario,
   filtrarPedidos,
   formatearId,
-  formatearSoles,
+  formatearPrecio,
   generarId,
   obtenerCambios,
 } from '../src/utils/pedidos';
@@ -21,11 +21,11 @@ import {
 const form: FormularioPedido = {
   clienteNombre: '  Café Ayni ',
   telefono: '981064753',
-  producto: 'Molino Mahlkönig E65S',
-  tipo: 'MOLINO',
+  producto: 'Máquina de café automática Kalerm E30C PRO',
+  tipo: 'CAFETERA',
   prioridad: 'MEDIA',
   cantidad: '2',
-  precio: '8900.50',
+  precio: '1350.50',
   descripcion: 'Entregar antes del mediodía',
 };
 
@@ -79,7 +79,7 @@ describe('construir pedido', () => {
     const nuevo = pedido(8);
     expect(nuevo.clienteNombre).toBe('Café Ayni');
     expect(nuevo.cantidad).toBe(2);
-    expect(nuevo.precio).toBe(8900.5);
+    expect(nuevo.precio).toBe(1350.5);
     expect(nuevo.estado).toBe('PENDIENTE');
     expect(nuevo.usuarioId).toBe('uid-1');
     expect(nuevo.sincronizado).toBe(false);
@@ -136,7 +136,7 @@ describe('validaciones', () => {
 describe('filtros', () => {
   const lista = [
     pedido(1, { clienteNombre: 'Cafetería Del Parque' }),
-    pedido(2, { estado: 'ENTREGADO', producto: 'Horno convector Unox' }),
+    pedido(2, { estado: 'ENTREGADO', producto: 'Licuadora encapsulada Wooil HIMIX 3300' }),
     pedido(3, { estado: 'EN_PREPARACION' }),
     pedido(4, { estado: 'CANCELADO' }),
   ];
@@ -152,7 +152,7 @@ describe('filtros', () => {
 
   it('busca sin importar tildes ni mayusculas', () => {
     expect(filtrarPedidos(lista, 'TODOS', 'CAFETERIA')[0].numero).toBe(1);
-    expect(filtrarPedidos(lista, 'TODOS', 'horno')[0].numero).toBe(2);
+    expect(filtrarPedidos(lista, 'TODOS', 'HIMIX')[0].numero).toBe(2);
     expect(filtrarPedidos(lista, 'TODOS', formatearId(3))[0].numero).toBe(3);
     expect(filtrarPedidos(lista, 'ENTREGADO', 'cafeteria')).toHaveLength(0);
   });
@@ -183,7 +183,7 @@ describe('edicion', () => {
         prioridad: 'ALTA',
         descripcion: `${base.descripcion} `,
         cantidad: '2',
-        precio: '8900.50',
+        precio: '1350.50',
       }),
     ).toEqual({ prioridad: 'ALTA' });
   });
@@ -203,10 +203,10 @@ describe('edicion', () => {
 });
 
 describe('formatos', () => {
-  it('calcula el total y lo muestra en soles', () => {
+  it('calcula el total y lo muestra en dolares', () => {
     expect(calcularTotal({ cantidad: 3, precio: 0.1 })).toBe(0.3);
-    expect(formatearSoles(17801)).toBe('S/ 17,801.00');
-    expect(formatearSoles(1234567.5)).toBe('S/ 1,234,567.50');
+    expect(formatearPrecio(17801)).toBe('US$ 17,801.00');
+    expect(formatearPrecio(1234567.5)).toBe('US$ 1,234,567.50');
     expect(formatearId(7)).toBe('#0007');
   });
 });

@@ -5,7 +5,14 @@ export type EstadoPedido =
   | 'ENTREGADO'
   | 'CANCELADO';
 export type Prioridad = 'BAJA' | 'MEDIA' | 'ALTA';
-export type TipoEquipo = 'CAFETERA' | 'MOLINO' | 'LICUADORA' | 'HORNO';
+// categorias de la tienda
+export type TipoEquipo =
+  | 'CAFETERA'
+  | 'MOLINO'
+  | 'LICUADORA'
+  | 'DISPENSADOR'
+  | 'HORNO'
+  | 'MEDICION';
 export type FiltroEstado = EstadoPedido | 'TODOS';
 
 // registro principal
@@ -19,7 +26,7 @@ export interface Pedido {
   prioridad: Prioridad;
   descripcion: string;
   cantidad: number;
-  precio: number; // precio unitario en soles
+  precio: number; // precio unitario en dolares, como en la tienda
   estado: EstadoPedido;
   fechaRegistro: string;
   fechaActualizacion: string;

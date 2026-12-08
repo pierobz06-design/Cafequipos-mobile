@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Boton } from '../components/Boton';
 import { Campo } from '../components/Campo';
 import { MensajeError } from '../components/MensajeError';
@@ -12,6 +11,8 @@ import { ScreenProps } from '../navigation/types';
 import { colores, espacios, letras, radios } from '../utils/theme';
 import { primerNombre } from '../utils/usuarios';
 import { tieneErrores, validarLogin } from '../utils/validaciones';
+
+const LOGO = require('../assets/logo.png');
 
 export const LoginScreen = ({ navigation }: ScreenProps<'Login'>) => {
   const { iniciarSesion } = useAuth();
@@ -50,7 +51,7 @@ export const LoginScreen = ({ navigation }: ScreenProps<'Login'>) => {
     <PantallaFormulario>
       <View style={styles.encabezado}>
         <View style={styles.logo}>
-          <Icon name="coffee" size={36} color={colores.primario} />
+          <Image source={LOGO} style={styles.imagenLogo} />
         </View>
         <Text style={styles.titulo}>Hola de nuevo</Text>
         <Text style={styles.subtitulo}>
@@ -116,7 +117,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radios.total,
-    backgroundColor: colores.acento,
+    backgroundColor: colores.secundario,
+  },
+  imagenLogo: {
+    width: 56,
+    height: 56,
   },
   titulo: {
     fontSize: letras.titulo,
