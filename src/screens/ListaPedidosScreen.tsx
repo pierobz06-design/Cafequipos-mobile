@@ -18,6 +18,7 @@ import { PedidoCard } from '../components/PedidoCard';
 import { PressableAnimado } from '../components/PressableAnimado';
 import { usePedidos } from '../context/PedidosContext';
 import { useToast } from '../context/ToastContext';
+import { useCatalogo } from '../hooks/useCatalogo';
 import { FiltroEstado, Pedido } from '../models/pedido';
 import { ScreenProps } from '../navigation/types';
 import { contarPorEstado, filtrarPedidos } from '../utils/pedidos';
@@ -48,6 +49,13 @@ export const ListaPedidosScreen = ({ navigation }: ScreenProps<'Lista'>) => {
   );
   const conteo = useMemo(() => contarPorEstado(pedidos), [pedidos]);
 
+  // foto de cada producto del catalogo (Storage), para mostrarla en la tarjeta
+  const { productos } = useCatalogo();
+  const fotosCatalogo = useMemo(
+    () => new Map(productos.map(p => [p.nombre, p.imagen])),
+    [productos],
+  );
+
   const abrirDetalle = useCallback(
     (id: string) => navigation.navigate('Detalle', { id }),
     [navigation],
@@ -55,9 +63,18 @@ export const ListaPedidosScreen = ({ navigation }: ScreenProps<'Lista'>) => {
 
   const renderPedido = useCallback(
     ({ item }: { item: Pedido }) => (
-      <PedidoCard pedido={item} onPress={abrirDetalle} />
+      <PedidoCard
+        pedido={item}
+        onPress={abrirDetalle}
+        foto={
+          item.comprobanteLocal ||
+          item.comprobanteUrl ||
+          fotosCatalogo.get(item.producto) ||
+          ''
+        }
+      />
     ),
-    [abrirDetalle],
+    [abrirDetalle, fotosCatalogo],
   );
 
   // deslizar hacia abajo: sincroniza si hay internet
