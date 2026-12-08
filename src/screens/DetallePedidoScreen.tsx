@@ -12,12 +12,13 @@ import { Boton } from '../components/Boton';
 import { Campo } from '../components/Campo';
 import { Chip } from '../components/Chip';
 import { Comprobante } from '../components/Comprobante';
-import { IconoTipo } from '../components/IconoTipo';
+import { FotoProducto } from '../components/FotoProducto';
 import { LineaEstado } from '../components/LineaEstado';
 import { PantallaFormulario } from '../components/PantallaFormulario';
 import { SelectorOpciones } from '../components/SelectorOpciones';
 import { usePedidos } from '../context/PedidosContext';
 import { useToast } from '../context/ToastContext';
+import { useCatalogo } from '../hooks/useCatalogo';
 import { EdicionPedido, Pedido } from '../models/pedido';
 import { ScreenProps } from '../navigation/types';
 import { buscarOpcion, ESTADOS, PRIORIDADES, TIPOS } from '../utils/constants';
@@ -72,6 +73,10 @@ const edicionDe = (pedido: Pedido): EdicionPedido => ({
 const DetalleContenido = ({ pedido, onSalir }: ContenidoProps) => {
   const { actualizarPedido, eliminarPedido } = usePedidos();
   const { mostrarToast } = useToast();
+  const { productos } = useCatalogo();
+
+  // foto de la cabecera: la del producto en el catalogo o la de su categoria
+  const foto = productos.find(p => p.nombre === pedido.producto)?.imagen;
 
   // estados del formulario
   const [edicion, setEdicion] = useState<EdicionPedido>(() =>
@@ -152,7 +157,7 @@ const DetalleContenido = ({ pedido, onSalir }: ContenidoProps) => {
       {/* datos del pedido */}
       <View style={styles.card}>
         <View style={styles.cabecera}>
-          <IconoTipo opcion={buscarOpcion(TIPOS, pedido.tipo)} />
+          <FotoProducto uri={foto} tipo={pedido.tipo} tamano={64} />
           <View style={styles.titulos}>
             <Text style={styles.producto}>{pedido.producto}</Text>
             <Text style={styles.meta}>

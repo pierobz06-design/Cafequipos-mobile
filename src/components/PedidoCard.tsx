@@ -1,8 +1,8 @@
 import React, { memo } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { Pedido } from '../models/pedido';
-import { buscarOpcion, ESTADOS, PRIORIDADES, TIPOS } from '../utils/constants';
+import { buscarOpcion, ESTADOS, PRIORIDADES } from '../utils/constants';
 import {
   calcularTotal,
   formatearFecha,
@@ -11,13 +11,13 @@ import {
 } from '../utils/pedidos';
 import { colores, espacios, letras, radios, sombra } from '../utils/theme';
 import { Chip } from './Chip';
-import { IconoTipo } from './IconoTipo';
+import { FotoProducto } from './FotoProducto';
 import { PressableAnimado } from './PressableAnimado';
 
 interface Props {
   pedido: Pedido;
   onPress: (id: string) => void;
-  foto?: string; // foto adjunta o del catalogo; sin foto se ve el icono del tipo
+  foto?: string; // foto adjunta o del catalogo; sin foto se ve la de su categoria
 }
 
 // tarjeta de pedido
@@ -27,11 +27,7 @@ export const PedidoCard = memo(({ pedido, onPress, foto }: Props) => (
     accessibilityLabel={`Pedido de ${pedido.clienteNombre}`}
     style={styles.card}>
     <View style={styles.cabecera}>
-      {foto ? (
-        <Image source={{ uri: foto }} style={styles.foto} resizeMode="cover" />
-      ) : (
-        <IconoTipo opcion={buscarOpcion(TIPOS, pedido.tipo)} />
-      )}
+      <FotoProducto uri={foto} tipo={pedido.tipo} />
       <View style={styles.titulos}>
         <Text style={styles.cliente} numberOfLines={1}>
           {pedido.clienteNombre}
@@ -79,14 +75,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: espacios.md,
-  },
-  foto: {
-    width: 48,
-    height: 48,
-    borderRadius: radios.md,
-    borderWidth: 1,
-    borderColor: colores.borde,
-    backgroundColor: colores.superficie,
   },
   titulos: {
     flex: 1,

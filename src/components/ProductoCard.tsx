@@ -1,24 +1,14 @@
 import React, { memo } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Producto } from '../models/producto';
-import { buscarOpcion, TIPOS } from '../utils/constants';
 import { formatearPrecio } from '../utils/pedidos';
 import { colores, espacios, letras, radios, sombra } from '../utils/theme';
-import { IconoTipo } from './IconoTipo';
+import { FotoProducto } from './FotoProducto';
 
 // tarjeta de producto del catalogo
 export const ProductoCard = memo(({ producto }: { producto: Producto }) => (
   <View style={styles.card}>
-    {producto.imagen ? (
-      <Image
-        source={{ uri: producto.imagen }}
-        style={styles.foto}
-        resizeMode="contain"
-        accessibilityLabel={`Foto de ${producto.nombre}`}
-      />
-    ) : (
-      <IconoTipo opcion={buscarOpcion(TIPOS, producto.tipo)} />
-    )}
+    <FotoProducto uri={producto.imagen} tipo={producto.tipo} tamano={88} />
     <View style={styles.textos}>
       <Text style={styles.marca}>{producto.marca}</Text>
       <Text style={styles.nombre}>{producto.nombre}</Text>
@@ -40,12 +30,6 @@ const styles = StyleSheet.create({
     borderRadius: radios.lg,
     backgroundColor: colores.superficie,
     ...sombra,
-  },
-  foto: {
-    width: 88,
-    height: 88,
-    borderRadius: radios.md,
-    backgroundColor: colores.superficie,
   },
   textos: {
     flex: 1,
